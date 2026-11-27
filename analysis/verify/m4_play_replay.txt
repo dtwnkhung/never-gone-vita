@@ -1,0 +1,46 @@
+# M4 Run 2: Cold reload DMG_01.sData -> Choose Hero -> Town (D-pad walk) -> Stage 1 (Snowfel) -> Vita Combat Controls
+touch B+750 B+760 480 350
+cap B+930 reload_hero
+touch B+960 B+970 870 490
+cap B+1640 town_entry
+# Dismiss DAWN Town intro dialogue
+touch B+1660 B+1670 480 450
+touch B+1700 B+1710 480 450
+# Walk with D-pad RIGHT + DOWN to east gate / map trigger
+btn B+1730 B+2500 RIGHT
+btn B+2505 B+2630 DOWN
+cap B+2640 at_gate
+# Trigger Saratour & open Chapter I LevelUI
+touch B+2650 B+2660 441 355
+touch B+2720 B+2728 480 450
+touch B+2760 B+2768 480 450
+touch B+2800 B+2808 480 450
+touch B+2840 B+2848 480 450
+cap B+2940 level_ui
+# Tap Snowfel (111, 161), advance pre-mission dialogue, tap GO (867, 498)
+touch B+2960 B+2970 111 161
+touch B+3030 B+3038 480 450
+touch B+3060 B+3068 480 450
+touch B+3090 B+3098 480 450
+touch B+3120 B+3128 480 450
+touch B+3150 B+3158 480 450
+touch B+3180 B+3188 480 450
+touch B+3210 B+3218 480 450
+touch B+3240 B+3248 480 450
+touch B+3270 B+3278 480 450
+touch B+3300 B+3308 480 450
+touch B+3330 B+3338 480 450
+touch B+3430 B+3440 867 498
+touch B+3580 B+3590 480 450
+cap B+3750 stage_start
+# Stage 1 Combat with PS Vita controller (Left Stick + SQUARE + CROSS + TRIANGLE + SELECT+L)
+stick B+3800 B+3900 240 128 128 128
+btn B+3830 B+3848 SQUARE
+btn B+3865 B+3885 SQUARE
+cap B+3890 combat_attack
+btn B+3910 B+3935 CROSS
+btn B+3950 B+3975 TRIANGLE
+cap B+3965 combat_skill
+btn B+4010 B+4025 SELECT+L
+cap B+4050 combat_hud
+quit B+4080

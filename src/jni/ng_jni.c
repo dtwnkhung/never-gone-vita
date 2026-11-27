@@ -653,7 +653,7 @@ static jobject m_object_dispatch(jmethodID id, va_list args) {
             jstring jd = va_arg(args, jstring);
             const char *k = jk ? jni->GetStringUTFChars(&jni, jk, NULL) : NULL;
             const char *d = jd ? jni->GetStringUTFChars(&jni, jd, NULL) : "";
-            char out[512];
+            char out[NG_KV_VAL_MAX];
             ng_prefs_get_string(k, d ? d : "", out, sizeof(out));
             if (jk && k) jni->ReleaseStringUTFChars(&jni, jk, (char *)k);
             if (jd && d) jni->ReleaseStringUTFChars(&jni, jd, (char *)d);
@@ -674,7 +674,7 @@ static jobject m_object_dispatch(jmethodID id, va_list args) {
         case MID_LS_GET_ITEM: {
             jstring jk = va_arg(args, jstring);
             const char *k = jk ? jni->GetStringUTFChars(&jni, jk, NULL) : NULL;
-            char out[512];
+            char out[NG_KV_VAL_MAX];
             int found = k ? local_storage_get_item(k, out, sizeof(out)) : 0;
             if (jk && k) jni->ReleaseStringUTFChars(&jni, jk, (char *)k);
             log_jni_first_call(id, found ? "value" : "\"\"");

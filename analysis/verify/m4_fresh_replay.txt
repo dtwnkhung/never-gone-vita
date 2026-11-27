@@ -1,0 +1,12 @@
+# M4 Run 1: Fresh save creation (TapToStart -> UNSEAL -> DMG_01.sData)
+cap B+740 title
+touch B+750 B+760 480 350
+cap B+1340 unseal_screen
+touch B+1380 B+1390 706 488
+touch B+1650 B+1660 480 450
+touch B+1710 B+1720 480 450
+touch B+1770 B+1780 480 450
+touch B+1830 B+1840 480 450
+touch B+1890 B+1900 480 450
+cap B+2100 after_unseal
+quit B+2140

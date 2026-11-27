@@ -865,13 +865,18 @@ static void voice_release_locked(SfxVoice *v) {
     }
 }
 
-/* Ensure SFX path is decoded and in cache; returns cache index or -1 (never holds lock during I/O/decode!) */
-static int sfx_ensure_cached(const char *path) {
+/* Ensure SFX path is decoded and in cache; returns cache index or -1 (never holds lock during I/O/decode!).
+ * When pin_ref != 0, increments refcount while still holding g_audio_mtx so there is zero TOCTOU window. */
+static int sfx_ensure_cached(const char *path, int pin_ref) {
     if (!path || !path[0]) return -1;
     ensure_audio_mtx();
 
     sceKernelLockLwMutex(&g_audio_mtx, 1, NULL);
     int idx = sfx_cache_find_locked(path);
+    if (idx >= 0 && pin_ref) {
+        g_sfx_cache[idx].refcount++;
+        g_sfx_cache[idx].lru = ++g_lru_tick;
+    }
     sceKernelUnlockLwMutex(&g_audio_mtx, 1);
     if (idx >= 0) return idx;
 
@@ -905,6 +910,10 @@ static int sfx_ensure_cached(const char *path) {
 
     sceKernelLockLwMutex(&g_audio_mtx, 1, NULL);
     idx = sfx_cache_insert_locked(path, pcm, frames, ch);
+    if (idx >= 0 && pin_ref) {
+        g_sfx_cache[idx].refcount++;
+        g_sfx_cache[idx].lru = ++g_lru_tick;
+    }
     sceKernelUnlockLwMutex(&g_audio_mtx, 1);
     return idx;
 }
@@ -1272,7 +1281,8 @@ int audio_vita_play_effect_ex(const char *path, int loop, float vol_scale) {
     if (!path || !path[0]) return 0;
     ensure_mixer_started();
 
-    int ci = sfx_ensure_cached(path);
+    /* Pin refcount inside sfx_ensure_cached() under g_audio_mtx (zero TOCTOU window) */
+    int ci = sfx_ensure_cached(path, 1);
     if (ci < 0) return 0;
 
     int id = (int)(__atomic_fetch_add(&g_next_stream_id, 1u, __ATOMIC_RELAXED) & 0x7fffffffu);
@@ -1280,6 +1290,12 @@ int audio_vita_play_effect_ex(const char *path, int loop, float vol_scale) {
 
     sceKernelLockLwMutex(&g_audio_mtx, 1, NULL);
     if (!g_sfx_cache[ci].in_use || !g_sfx_cache[ci].pcm) {
+        if (g_sfx_cache[ci].in_use && g_sfx_cache[ci].refcount > 0) {
+            g_sfx_cache[ci].refcount--;
+            if (g_sfx_cache[ci].refcount == 0 && g_sfx_cache[ci].evict_pending) {
+                sfx_cache_free_slot_locked(ci);
+            }
+        }
         sceKernelUnlockLwMutex(&g_audio_mtx, 1);
         return 0;
     }
@@ -1308,7 +1324,7 @@ int audio_vita_play_effect_ex(const char *path, int loop, float vol_scale) {
     v->paused     = 0;
     v->vol_scale  = clamp01(vol_scale);
     v->birth_tick = ++g_voice_tick;
-    g_sfx_cache[ci].refcount++;
+    /* Refcount was already pinned in sfx_ensure_cached(path, 1); ownership transfers to voice */
     g_sfx_cache[ci].lru = ++g_lru_tick;
     uint32_t fr = g_sfx_cache[ci].frames;
     uint32_t ch = g_sfx_cache[ci].ch;
@@ -1362,7 +1378,7 @@ void audio_vita_set_effects_volume(float vol) {
 void audio_vita_preload_effect(const char *path) {
     if (!path || !path[0]) return;
     ensure_mixer_started();
-    (void)sfx_ensure_cached(path);
+    (void)sfx_ensure_cached(path, 0);
 }
 
 void audio_vita_unload_effect(const char *path) {

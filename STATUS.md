@@ -1,9 +1,8 @@
 # STATUS — Never Gone PS Vita (`NVGN00001`)
 
-- **Mốc hiện tại**: M2 (Đã render logo, `TapToStart` + `"Tap to start"` & chuyển vào màn chọn nhân vật, chờ review độc lập)
+- **Mốc hiện tại**: M3 (Audio `sceAudioOut`, OBB I/O cache, `Cocos2dxLocalStorage` & Video)
 - **Việc đang làm**:
-  - Sửa triệt để lỗi màn hình đen M2 (`vita_overlay.c`: gọi `glClear` trước khi chạm GXM state, bỏ `glFinish()` sau `vglSwapBuffers`), hoàn thiện `Cocos2dxBitmap` (`stb_truetype` + `NotoSans-Regular.ttf`), hoàn thiện 5-pass GLSL preprocessor (`egl_shim.c`), nhúng `stb_truetype`/`dr_mp3`/`dr_wav`/`font.ttf`.
-  - Xác minh Vita3K `NVGN00001` (`--strict-null`, MD5 `eboot.bin` = `c75f753bba02405c9e3ba1e26b7759c2`): 3 ảnh PNG riêng biệt (`logo`, `title` có chữ `"Tap to start"` rõ nét, `after_tap`), `0 |E| [invalid_access]`, `0 GL_INVALID_*`, `build_vita` release `0` symbol `test_harness`.
-  - Đang gửi commit M2 cho `reviewer`.
-- **Review gần nhất**: `5309794` (M1) — **APPROVE**.
+  - Đã hoàn tất & review độc lập M2 (`analysis/reviews/c610063.md` = `APPROVE`), gắn tag `m2-done`.
+  - Bắt đầu M3: hiện thực mixer `sceAudioOut` (`dr_mp3.h` + `dr_wav.h`, MP3 + PCM/IMA-ADPCM/MP3-in-WAV, `.wma` fallback an toàn) cho cả 21 hàm `Cocos2dxHelper` và `android_ndk.c` OpenSL stub, kiểm chứng `peak > 0, rms > 0`; kiểm tra `bionic_io.c` LRU cache & `MAP_FIXED`, `local_storage.c`, và `video_vita.c` (`TJ_P_01.playVideo` → `SendInfo`).
+- **Review gần nhất**: `c610063` (M2) — **APPROVE** (`analysis/reviews/c610063.md`).
 - **Blocker**: Không có.

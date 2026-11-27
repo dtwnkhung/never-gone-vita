@@ -484,6 +484,73 @@ static char *glsl_fix_uniform_initializers(const char *src) {
     return out;
 }
 
+/* Replace an entire GLSL function definition (signature + balanced { ... }) */
+static char *glsl_replace_func_def(const char *src, const char *sig, const char *replacement) {
+    const char *fn = strstr(src, sig);
+    if (!fn) return strdup(src);
+    const char *body_open = strchr(fn, '{');
+    if (!body_open) return strdup(src);
+
+    int depth = 0;
+    const char *p = body_open;
+    const char *body_close = NULL;
+    while (*p) {
+        if (*p == '{') depth++;
+        else if (*p == '}') {
+            depth--;
+            if (depth == 0) { body_close = p; break; }
+        }
+        p++;
+    }
+    if (!body_close) return strdup(src);
+
+    size_t pre_len  = (size_t)(fn - src);
+    size_t rep_len  = strlen(replacement);
+    size_t post_len = strlen(body_close + 1);
+    char *out = (char *)malloc(pre_len + rep_len + post_len + 1u);
+    if (!out) return strdup(src);
+    memcpy(out, src, pre_len);
+    memcpy(out + pre_len, replacement, rep_len);
+    memcpy(out + pre_len + rep_len, body_close + 1, post_len + 1u);
+    return out;
+}
+
+/*
+ * B001 fix (adjObjColor.glsl / Grey.glsl / PostProcessingOrg.glsl):
+ * SceShaccCg fuses `H *= 60.0; if (H < 0.0)` and `S = S * S_Param; if (S == 0.0)`
+ * into USSE2 VTEST (op=0x09) instructions whose FMUL writeback is dropped during
+ * shader translation (leaving H in [0..6] instead of [0..360] and S unscaled,
+ * turning Dawn's blue-masked coat bright green H~114-131 deg instead of crimson
+ * red H~5.8 deg). Replacing RGBtoHSV/HSVtoRGB with algebraically equivalent
+ * branchless GLSL (max error < 1.4e-6 across [0,1]^3, avoiding vitaGL's s/t macros
+ * and `/`+`*` adjacency) eliminates every VTEST hazard and runs faster on SGX543.
+ */
+static const char *k_ng_branchless_rgb_to_hsv =
+    "vec3 RGBtoHSV(vec3 rgba, float H_Param, float S_Param, float V_Param)\n"
+    "{\n"
+    "    vec4 k0 = vec4(0.0, -0.33333333, 0.66666667, -1.0);\n"
+    "    vec4 p0 = mix(vec4(rgba.bg, k0.wz), vec4(rgba.gb, k0.xy), step(rgba.b, rgba.g));\n"
+    "    vec4 q0 = mix(vec4(p0.xyw, rgba.r), vec4(rgba.r, p0.yzx), step(p0.x, rgba.r));\n"
+    "    float dd = q0.x - min(q0.w, q0.y);\n"
+    "    float ee = 0.000001;\n"
+    "    float hue = abs(q0.z + (q0.w - q0.y) / (6.0 * dd + ee)) * 360.0;\n"
+    "    float sat = dd / (q0.x + ee);\n"
+    "    float val = q0.x;\n"
+    "    hue = hue * step(ee, dd);\n"
+    "    sat = sat * step(ee, q0.x);\n"
+    "    return vec3(hue + H_Param, sat * S_Param, val * V_Param);\n"
+    "}";
+
+static const char *k_ng_branchless_hsv_to_rgb =
+    "vec3 HSVtoRGB(vec3 HSV)\n"
+    "{\n"
+    "    float hue = fract(HSV.x * 0.0027777778 + 10.0);\n"
+    "    float sat = HSV.y;\n"
+    "    float val = HSV.z;\n"
+    "    vec3 pp = abs(fract(vec3(hue, hue, hue) + vec3(1.0, 0.66666667, 0.33333333)) * 6.0 - vec3(3.0, 3.0, 3.0));\n"
+    "    return val * mix(vec3(1.0, 1.0, 1.0), clamp(pp - vec3(1.0, 1.0, 1.0), vec3(0.0, 0.0, 0.0), vec3(1.0, 1.0, 1.0)), sat);\n"
+    "}";
+
 /* Defensive water.fsh rewrite: rename local `float col` inside `float col(vec2 coord)` -> `_ng_col_acc` */
 static char *glsl_fix_water_local_col(const char *src) {
     const char *fn = strstr(src, "float col(vec2 coord)");
@@ -594,6 +661,20 @@ static char *ng_preprocess_glsl(const char *raw, int *out_modified) {
 
     if (strstr(s, "float col(vec2 coord)") != NULL) {
         t = glsl_fix_water_local_col(s);
+        free(s);
+        s = t;
+    }
+
+    if (strstr(s, "vec3 RGBtoHSV(vec3 rgba, float H_Param, float S_Param, float V_Param)") != NULL) {
+        t = glsl_replace_func_def(
+            s,
+            "vec3 RGBtoHSV(vec3 rgba, float H_Param, float S_Param, float V_Param)",
+            k_ng_branchless_rgb_to_hsv);
+        free(s);
+        s = t;
+    }
+    if (strstr(s, "vec3 HSVtoRGB(vec3 HSV)") != NULL) {
+        t = glsl_replace_func_def(s, "vec3 HSVtoRGB(vec3 HSV)", k_ng_branchless_hsv_to_rgb);
         free(s);
         s = t;
     }

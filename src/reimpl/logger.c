@@ -71,6 +71,13 @@ void ng_log_close(void) {
 }
 
 void ng_log_vprintf(const char *tag, const char *fmt, va_list ap) {
+#ifndef NG_TEST_HARNESS
+    /* Release build: drop DBG / AND-V / AND-D before formatting or locking */
+    if (tag && ((tag[0] == 'D' && tag[1] == 'B' && tag[2] == 'G') ||
+                (strcmp(tag, "AND-V") == 0) || (strcmp(tag, "AND-D") == 0))) {
+        return;
+    }
+#endif
     char msg[1536];
     char line[1664];
     vsnprintf(msg, sizeof(msg), fmt ? fmt : "", ap);

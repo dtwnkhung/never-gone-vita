@@ -1,0 +1,119 @@
+[NG][INFO] === Never Gone (Android v1.0.9) PS Vita Loader (NVGN00001) ===
+[NG][INFO] [MEM] startup                  lpddr=173 MB, cdram=112 MB, phycont=26 MB
+[NG][WARN] [CHK] kubridge.skprx     NOT FOUND at ur0:tai/kubridge.skprx or ux0:tai/kubridge.skprx (OK on Vita3K; required on real PS Vita)
+[NG][INFO] [CHK] libshacccg.suprx   FOUND at ur0:data/libshacccg.suprx (3407920 bytes)
+[NG][WARN] [CHK] fd_fix.skprx       NOT FOUND at ur0:tai/fd_fix.skprx or ux0:tai/fd_fix.skprx (OK on Vita3K; required on real PS Vita)
+[NG][INFO] [OBB] Indexed ux0:data/nevergone/main.9.com.hippiegame.nevergone.obb: 8644 entries (eocd=8644, stored=8644, deflated=0, cd=786 KB, size=668.27 MiB)
+[NG][INFO] [OBB] Mounted direct-OBB VFS (lru=32x64KB, loose_fallback=0)
+[NG][INFO] [AUDIO] sceAudioOut mixer ready: port=1 sr=44100 stereo S16LE grain=1024 voices=16 cache=6MB
+[NG][INFO] [EGL] Found ur0:data/libshacccg.suprx (3407920 bytes)
+[NG][INFO] [EGL] Initializing vitaGL (960x544, legacy=1MB, ram=36MB, cdram=80MB, phycont=16MB, circular=8MB)...
+[NG][INFO] [EGL] vitaGL ready: vendor="Rinnegatamante" renderer="SGX543MP4+" version="OpenGL ES 2.0 VitaGL"
+[NG][INFO] [OVERLAY] 2D vitaGL overlay ready (prog=1 vbo=2214612736 pos=0 col=1)
+[NG][INFO] [MEM] after_vitaGL             lpddr=135 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [BOOT-STAGE]  10% VERIFYING LIBFFMPEG.SO...
+[NG][INFO] [BOOT] Loading ux0:data/nevergone/libffmpeg.so (expected size=14712492)...
+[NG][INFO] so_file_load: verified libffmpeg.so (size=14712492, sha256=f5e8392d27b182671be5070bc7aa5772a8b19711af222833651faf8516eacdde)
+[NG][INFO] Loaded libffmpeg.so @ 0x81610000 (span=21884 KB, reserve=22528 KB, syms=5404, reldyn=21927, relplt=173, init=1, exidx=45)
+[NG][INFO] so_resolve(libffmpeg.so): done (so=0, dynlib=188, vgl=0, unresolved=0)
+[NG][INFO] so_apply_kuser_patches_ffmpeg: 5/5 barrier + 43/43 cmpxchg patched (failed=0, barrier=0x8100150c, cmpxchg=0x81001514)
+[NG][INFO] so_initialize(libffmpeg.so): running 1 init_array slots
+[NG][INFO] so_initialize(libffmpeg.so): completed 0 ctors
+[NG][INFO] [MEM] after_libffmpeg          lpddr=113 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [BOOT-STAGE]  30% VERIFYING LIBCOCOS2DCPP.SO...
+[NG][INFO] [BOOT] Loading ux0:data/nevergone/libcocos2dcpp.so (expected size=9684428)...
+[NG][INFO] so_file_load: verified libcocos2dcpp.so (size=9684428, sha256=94b1ef6a9469e261183ac08199c5b0eb65c0c40b81918ca097bd32920828eb5e)
+[NG][INFO] Loaded libcocos2dcpp.so @ 0x82e10000 (span=9632 KB, reserve=10240 KB, syms=31318, reldyn=84423, relplt=359, init=538, exidx=18899)
+[NG][INFO] so_resolve(libcocos2dcpp.so): done (so=26, dynlib=290, vgl=74, unresolved=0)
+[NG][INFO] so_apply_kuser_patches_cocos: 9/9 barrier + 9/9 cmpxchg patched (failed=0, barrier=0x8100150c, cmpxchg=0x81001514)
+[NG][INFO] [BOOT-STAGE]  50% RUNNING C++ CONSTRUCTORS...
+[NG][INFO] so_initialize(libcocos2dcpp.so): running 538 init_array slots
+[NG][INFO] so_initialize(libcocos2dcpp.so): completed 537 ctors
+[NG][INFO] [MEM] after_libcocos2dcpp      lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [BOOT-STAGE]  65% INITIALIZING JNI...
+[NG][INFO] [KV] prefs: loaded 6 entries from ux0:data/nevergone/save/prefs.kv (skipped=0)
+[NG][INFO] [KV] ng_prefs_init() -> entries=6 (ux0:data/nevergone/save/prefs.kv)
+[NG][INFO] [JNI] ng_jni_init complete (registered=65 static methods across 7 classes)
+[NG][INFO] [BOOT] Wired nativeInitBitmapDC @ 0x833459fd
+[NG][INFO] [BOOT] Wired Cocos2dxHelper_SendInfo @ 0x831e9611
+[NG][INFO] [BOOT] Calling JNI_OnLoad(&jvm, NULL) @ 0x83094699...
+[NG][INFO] [BOOT] JNI_OnLoad returned 0x00010004
+[NG][INFO] [BOOT] Calling nativeSetApkPath("ux0:data/nevergone/main.9.com.hippiegame.nevergone.obb") @ 0x83345bdd...
+[NG][INFO] [BOOT] nativeSetApkPath returned.
+[NG][INFO] [BOOT-STAGE]  85% STARTING COCOS2D-X & LUA...
+[NG][INFO] [BOOT] Calling Cocos2dxRenderer_nativeInit(960, 544) @ 0x830946a9...
+[NG][INFO] [SHADER] compile ok=1 fail=0 src=1 preprocessed=1 last=0.0ms total=0.0ms
+[NG][INFO] [SHADER] compile ok=8 fail=0 src=8 preprocessed=8 last=0.0ms total=0.0ms
+[NG][INFO] [SHADER] compile ok=16 fail=0 src=16 preprocessed=16 last=0.0ms total=0.0ms
+[NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxBitmap") -> 0x811e8c98
+[NG][INFO] [BITMAP] createTextBitmap("00.0", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] Loaded TTF font ux0:data/nevergone/font.ttf (569208 bytes, ascent=1069 descent=-293 lineGap=0)
+[NG][INFO] [JNI] createTextBitmap -> void (nativeInitBitmapDC)
+[NG][INFO] [BITMAP] createTextBitmap("0.000", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] createTextBitmap("000", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] createTextBitmap("00.0", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] createTextBitmap("0.000", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] createTextBitmap("000", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxHelper") -> 0x811e8d38
+[NG][INFO] [JNI] getCocos2dxWritablePath -> "/nevergone"
+[NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxRenderer") -> 0x811e8dd8
+[NG][INFO] [JNI] setAnimationInterval -> stored target_frame_us
+[NG][INFO] [BOOT] Cocos2dxRenderer_nativeInit returned (AppDelegate & StartLua.lua initialized)!
+[NG][INFO] [MEM] after_nativeInit         lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [OBB-STATS] stage=after_nativeInit entries=8644 asset_hits=0 asset_misses=0 cache_hits=406400 cache_misses=7 hit_rate=100.0% direct_reads=0 read=0.83MB
+[NG][INFO] [INPUT] Initialized (touch=1919x1087, max_pts=16, stick=(173.4,397.0,r=102), atk=(757.7,467.5), def=(878.4,467.5), jmp=(844.4,353.6))
+[NG][INFO] [BOOT] Main thread SceUID=0x40000015; entering nativeRender loop (SELECT+START to exit)
+[NG][INFO] [LOOP] frame=1
+[NG][INFO] [MEM] frame_1                  lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [BOOT-STAGE] Loading overlay ended at frame=1 (first_game_frame)
+[NG][INFO] [LOOP] frame=2
+[NG][INFO] [LOOP] frame=3
+[NG][INFO] [LOOP] frame=4
+[NG][INFO] [LOOP] frame=5
+[NG][INFO] [MEM] frame_10                 lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [JNI] getDeviceModel -> "PSVita"
+[NG][INFO] [AUDIO] playEffect("/nevergone/assets/sound/Load/Logo_finVer.mp3", loop=0) -> id=1 (236160 frames, 2 ch @ 44100 Hz)
+[NG][INFO] [JNI] playEffect -> streamId
+[NG][INFO] [AUDIO-STATS] grains=2 bgm_samples=0 sfx_samples=4096 peak=2 rms=0.2 voices=1 bgm=0
+[NG][INFO] [MEM] frame_60                 lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [PERF] swap=119 fps=59.0 avg=17.0ms max=114.3ms lpddr=103MB cdram=32MB heap=4MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=120
+[NG][INFO] [OBB-STATS] stage=frame_120 entries=8644 asset_hits=13 asset_misses=0 cache_hits=406419 cache_misses=13 hit_rate=100.0% direct_reads=0 read=1.43MB
+[NG][INFO] [AUDIO-STATS] grains=86 bgm_samples=0 sfx_samples=176128 peak=32028 rms=6232.4 voices=1 bgm=0
+[NG][INFO] [PERF] swap=239 fps=59.9 avg=16.7ms max=24.5ms lpddr=103MB cdram=32MB heap=4MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=240
+[NG][INFO] [AUDIO-STATS] grains=172 bgm_samples=0 sfx_samples=352256 peak=31943 rms=3680.2 voices=1 bgm=0
+[NG][INFO] [MEM] frame_300                lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [JNI] getCurrentLanguage -> en
+[NG][INFO] [JNI] getBoolForKey -> JNI_FALSE
+[NG][INFO] [AUDIO] playBackgroundMusic("/nevergone/assets/sound/SingleLogin_Bgm.mp3", loop=1)
+[NG][INFO] [AUDIO] BGM MP3 ready: "/nevergone/assets/sound/SingleLogin_Bgm.mp3" (44100 Hz, 2 ch, 1727747 B)
+[NG][INFO] [JNI] playBackgroundMusic -> void
+[NG][INFO] [JNI] getBoolForKey("main.9.com.hippiegame.nevergone.obb") -> JNI_TRUE (direct-OBB active, skip unpack)
+[NG][INFO] [BITMAP] createTextBitmap("loading...", font="Arial", sz=35, align=0x13, 0x0)
+[NG][INFO] [PERF] swap=340 fps=48.9 avg=20.4ms max=403.4ms lpddr=103MB cdram=32MB heap=7MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=360
+[NG][INFO] [OBB-STATS] stage=frame_360 entries=8644 asset_hits=20 asset_misses=0 cache_hits=406579 cache_misses=19 hit_rate=100.0% direct_reads=2 read=5.70MB
+[NG][INFO] [AUDIO-STATS] grains=258 bgm_samples=55296 sfx_samples=472320 peak=8409 rms=1147.4 voices=0 bgm=1
+[NG][INFO] [PERF] swap=463 fps=61.2 avg=16.3ms max=25.7ms lpddr=103MB cdram=32MB heap=7MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=480
+[NG][INFO] [AUDIO-STATS] grains=344 bgm_samples=231424 sfx_samples=472320 peak=8682 rms=2700.7 voices=0 bgm=1
+[NG][INFO] [PERF] swap=583 fps=60.0 avg=16.7ms max=24.5ms lpddr=103MB cdram=32MB heap=7MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=600
+[NG][INFO] [OBB-STATS] stage=frame_600 entries=8644 asset_hits=20 asset_misses=0 cache_hits=406580 cache_misses=20 hit_rate=100.0% direct_reads=2 read=5.75MB
+[NG][INFO] [AUDIO-STATS] grains=430 bgm_samples=407552 sfx_samples=472320 peak=9699 rms=2746.9 voices=0 bgm=1
+[NG][INFO] [JNI] setBoolForKey -> void
+[NG][INFO] [BITMAP] createTextBitmap("Tap to start", font="Arial", sz=35, align=0x13, 0x0)
+[NG][INFO] [PERF] swap=704 fps=59.8 avg=16.7ms max=24.6ms lpddr=103MB cdram=32MB heap=7MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=720
+[NG][INFO] [AUDIO-STATS] grains=516 bgm_samples=583680 sfx_samples=472320 peak=9122 rms=2783.7 voices=0 bgm=1
+[NG][INFO] [AUDIO] playEffect("gamescene_ui/SingleLogin_UI/M_Thunder04.mp3", loop=0) -> id=2 (189454 frames, 2 ch @ 44100 Hz)
+[NG][INFO] [AUDIO] playEffect("gamescene_ui/SingleLogin_UI/M_thunder_norm_2.mp3", loop=0) -> id=3 (305878 frames, 2 ch @ 44100 Hz)
+[NG][INFO] [PERF] swap=822 fps=58.7 avg=17.0ms max=94.1ms lpddr=103MB cdram=32MB heap=9MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=840
+[NG][INFO] [AUDIO-STATS] grains=602 bgm_samples=759808 sfx_samples=711936 peak=32768 rms=8249.9 voices=2 bgm=1
+[NG][INFO] [PERF] swap=942 fps=59.8 avg=16.7ms max=24.3ms lpddr=103MB cdram=32MB heap=9MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=960
+[NG][INFO] [AUDIO-STATS] grains=688 bgm_samples=935936 sfx_samples=1064192 peak=20776 rms=4309.1 voices=2 bgm=1
+[NG][INFO] [AUDIO] playEffect("gamescene_ui/SingleLogin_UI/L_thunder08-r.mp3", loop=0) -> id=4 (501682 frames, 2 ch @ 44100 Hz)
+[NG][INFO] [PERF] swap=1059 fps=58.0 avg=17.2ms max=113.9ms lpddr=103MB cdram=32MB heap=11MB shdr=18/0 glerr=0

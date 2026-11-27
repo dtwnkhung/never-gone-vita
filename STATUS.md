@@ -1,10 +1,10 @@
 # STATUS — Never Gone PS Vita (`NVGN00001`)
 
-- **Mốc hiện tại**: M5 (Hiệu năng, sửa `adjObjColor.glsl`, dọn log release, HUD, LiveArea & `README.md`)
+- **Mốc hiện tại**: M5 (Đánh bóng, sửa `B001`, dọn log release, HUD & `README.md` — chờ review độc lập)
 - **Việc đang làm**:
-  - Đã finalize M4 (`m4-done`) sau khi `reviewer` chấm **APPROVE** cho commit `caa9d57` (`analysis/reviews/caa9d57.md`).
-  - Đã ghi nhận lỗi `B001` (OPEN) vào `BUGS.md`: áo choàng Dawn xanh lá thay vì đỏ thẫm trong Town/Stage 1 do `adjObjColor.glsl` qua `vitaGL`.
-  - Đang giao `loader-abi` sửa `B001` trong `egl_shim.c`, lọc `ANDROID_LOG_DEBUG` ở bản release (`!NG_TEST_HARNESS`), căn giữa HUD `vita_overlay`, kiểm tra `shader_cache` & `[PERF]`/`[MEM]`.
-  - Đang giao `infra-data` viết `README.md` (tiếng Việt) hướng dẫn cài đặt, dữ liệu, điều khiển và kiểm thử M6 trên máy thật.
+  - Đã đóng `B001` (**FIXED**): thay `RGBtoHSV`/`HSVtoRGB` trong `ng_preprocess_glsl()` (`src/reimpl/egl_shim.c`) bằng bản branchless Sam Hocevar tránh hazard `VTEST` của `SceShaccCg`; áo choàng Dawn trong Town & Stage 1 `Snowfel` hiển thị đỏ thẫm đúng màu gốc (`m5_perf_{town_entry,combat_attack,combat_hud}.png`).
+  - Đã lọc log debug guest (`prio <= 3`) trong bản release (`#ifndef NG_TEST_HARNESS`), dời HUD `SELECT+L` sang top-center không che thanh HP, và viết `README.md` tiếng Việt đầy đủ hướng dẫn M6.
+  - Xác minh Vita3K (`--strict-null`): Test (`15ed4313...`) chạy qua Town + Stage 1 @ `59.9–60.8 FPS`, `shdr=254/0 glerr=0`, `0 [invalid_access]`, `28` `.gxp` trong `shader_cache/`; Release (`8bb4919c...`, `0` `test_harness` symbol, LiveArea 8-bit OK) boot sạch @ `60 FPS`, `0` dòng spam debug.
+  - Đang gửi commit M5 cho `reviewer`.
 - **Review gần nhất**: `caa9d57` (M4) — **APPROVE** (`analysis/reviews/caa9d57.md`).
-- **Blocker**: Không có (`B001` là lỗi thẩm mỹ shader M5 đã khoanh vùng tại `ng_preprocess_glsl()`).
+- **Blocker**: Không có.

@@ -404,20 +404,22 @@ void vita_overlay_draw_hud(float fps, float avg_ms, float max_ms,
     snprintf(l2, sizeof(l2), "LPDDR:%uMB  CDRAM:%uMB  HEAP:%uMB",
              (unsigned)free_lpddr_mb, (unsigned)free_cdram_mb, (unsigned)heap_used_mb);
 
-    float sc = 1.6f;
+    float sc = 1.4f;
     float w1 = ovl_text_width(l1, sc);
     float w2 = ovl_text_width(l2, sc);
     float bw = (w1 > w2 ? w1 : w2) + 16.0f;
-    float bh = 40.0f;
+    float bh = 36.0f;
+    float bx = (OVL_SCREEN_W - bw) * 0.5f;
+    float by = 6.0f;
 
-    ovl_rect(10.0f, 8.0f, bw, bh, 12, 8, 14, 195);
-    ovl_rect(10.0f, 8.0f, bw, 2.0f, 196, 44, 58, 230);
+    ovl_rect(bx, by, bw, bh, 12, 8, 14, 195);
+    ovl_rect(bx, by, bw, 2.0f, 196, 44, 58, 230);
 
     uint8_t fr = (fps >= 55.0f) ? 110 : (fps >= 28.0f ? 245 : 255);
     uint8_t fg = (fps >= 55.0f) ? 245 : (fps >= 28.0f ? 205 : 100);
     uint8_t fb = (fps >= 55.0f) ? 140 : (fps >= 28.0f ? 90  : 90);
-    ovl_text(18.0f, 14.0f, sc, l1, fr, fg, fb, 255);
-    ovl_text(18.0f, 30.0f, sc, l2, 224, 210, 200, 245);
+    ovl_text(bx + 8.0f, by + 6.0f, sc, l1, fr, fg, fb, 255);
+    ovl_text(bx + 8.0f, by + 20.0f, sc, l2, 224, 210, 200, 245);
 
     ovl_flush(0, 1);
 }

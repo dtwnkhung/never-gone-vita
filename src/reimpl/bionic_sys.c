@@ -87,11 +87,18 @@ static void emit_android_log_rl(int prio, const char *tag, const char *text) {
 }
 
 int bionic_android_log_write(int prio, const char *tag, const char *text) {
+#ifndef NG_TEST_HARNESS
+    /* Release build: suppress noisy guest ANDROID_LOG_VERBOSE/DEBUG (prio <= 3) hot-path spam */
+    if (prio <= 3) return 0;
+#endif
     emit_android_log_rl(prio, tag, text);
     return 0;
 }
 
 int bionic_android_log_vprint(int prio, const char *tag, const char *fmt, va_list ap) {
+#ifndef NG_TEST_HARNESS
+    if (prio <= 3) return 0;
+#endif
     char fbuf[512];
     char buf[1400];
     vsnprintf(buf, sizeof(buf), bionic_rewrite_z_fmt(fmt, fbuf, sizeof(fbuf)), ap);
@@ -100,6 +107,9 @@ int bionic_android_log_vprint(int prio, const char *tag, const char *fmt, va_lis
 }
 
 int bionic_android_log_print(int prio, const char *tag, const char *fmt, ...) {
+#ifndef NG_TEST_HARNESS
+    if (prio <= 3) return 0;
+#endif
     va_list ap;
     va_start(ap, fmt);
     int r = bionic_android_log_vprint(prio, tag, fmt, ap);

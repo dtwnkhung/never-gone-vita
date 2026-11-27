@@ -59,6 +59,59 @@ copy_or_clone "kubridge_inc" ""
 copy_or_clone "vitaGL"       "https://github.com/Rinnegatamante/vitaGL.git"
 copy_or_clone "falso_jni"    "https://github.com/v-atamanenko/FalsoJNI.git"
 
+# Fetch single-header C libraries (stb_truetype, dr_mp3, dr_wav) and open-source TTF font
+download_if_missing() {
+  local dst="$1"
+  local url="$2"
+  if [ -s "${dst}" ]; then
+    echo "[setup_deps] ${dst} already present"
+    return 0
+  fi
+  mkdir -p "$(dirname "${dst}")"
+  echo "[setup_deps] Downloading ${dst} from ${url}"
+  curl -fsSL --retry 3 --connect-timeout 20 -o "${dst}.tmp" "${url}"
+  mv -f "${dst}.tmp" "${dst}"
+}
+
+download_if_missing "third_party/stb/stb_truetype.h" \
+  "https://raw.githubusercontent.com/nothings/stb/master/stb_truetype.h"
+download_if_missing "third_party/dr_libs/dr_mp3.h" \
+  "https://raw.githubusercontent.com/mackron/dr_libs/master/dr_mp3.h"
+download_if_missing "third_party/dr_libs/dr_wav.h" \
+  "https://raw.githubusercontent.com/mackron/dr_libs/master/dr_wav.h"
+download_if_missing "third_party/fonts/font.ttf" \
+  "https://raw.githubusercontent.com/googlefonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf"
+
+# Validate downloaded headers and TTF font (\x00\x01\x00\x00 header and size > 50 KB)
+python3 - <<'PY'
+from pathlib import Path
+import sys
+
+for hdr in [
+    Path("third_party/stb/stb_truetype.h"),
+    Path("third_party/dr_libs/dr_mp3.h"),
+    Path("third_party/dr_libs/dr_wav.h"),
+]:
+    if not hdr.is_file() or hdr.stat().st_size < 10_000:
+        print(f"ERROR: Missing or truncated header: {hdr}", file=sys.stderr)
+        sys.exit(1)
+    print(f"[setup_deps] Verified {hdr} ({hdr.stat().st_size:,} B)")
+
+font = Path("third_party/fonts/font.ttf")
+if not font.is_file():
+    print(f"ERROR: Missing font file: {font}", file=sys.stderr)
+    sys.exit(1)
+sz = font.stat().st_size
+magic = font.read_bytes()[:4]
+if magic != b"\x00\x01\x00\x00" or sz <= 50 * 1024:
+    print(
+        f"ERROR: Invalid TTF font {font}: magic={magic!r} (expected b'\\x00\\x01\\x00\\x00'), size={sz} (expected > 51200)",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+print(f"[setup_deps] Verified {font} ({sz:,} B, TTF magic=00010000)")
+PY
+
 # Apply VitaGL hardening patches idempotently to our local third_party/vitaGL ONLY.
 # (When copied from ../wild_blood_vita/third_party/vitaGL, these are already present and skipped cleanly.)
 python3 - <<'PY'

@@ -1,8 +1,9 @@
 /*
  * egl_shim.c — vitaGL initialization, swap loop, 7 softfp pcs("aapcs") GLES2
- * trampolines, and M1 GLSL ES 1.00 sanitizer/diagnostic hooks for Never Gone.
+ * trampolines, M2 GLSL ES 1.00 sanitizer/telemetry, GL enum filter, and HUD wiring.
  */
 #include "reimpl/egl_shim.h"
+#include "reimpl/input_vita.h"
 #include "reimpl/logger.h"
 #include "reimpl/vita_overlay.h"
 #ifdef NG_TEST_HARNESS
@@ -14,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <psp2/ctrl.h>
 #include <psp2/gxm.h>
 #include <psp2/io/stat.h>
 #include <psp2/kernel/processmgr.h>
@@ -26,44 +28,100 @@
 #define NG_DISPLAY_W 960
 #define NG_DISPLAY_H 544
 
+/* Standard GLES2 query enums omitted by vitaGL get_info.c (prevents GL_INVALID_ENUM) */
+#ifndef GL_SUBPIXEL_BITS
+#define GL_SUBPIXEL_BITS 0x0D50
+#endif
+#ifndef GL_ALIASED_POINT_SIZE_RANGE
+#define GL_ALIASED_POINT_SIZE_RANGE 0x846D
+#endif
+#ifndef GL_ALIASED_LINE_WIDTH_RANGE
+#define GL_ALIASED_LINE_WIDTH_RANGE 0x846E
+#endif
+#ifndef GL_SAMPLE_BUFFERS
+#define GL_SAMPLE_BUFFERS 0x80A8
+#endif
+#ifndef GL_SAMPLES
+#define GL_SAMPLES 0x80A9
+#endif
+#ifndef GL_IMPLEMENTATION_COLOR_READ_TYPE
+#define GL_IMPLEMENTATION_COLOR_READ_TYPE 0x8B9A
+#endif
+#ifndef GL_IMPLEMENTATION_COLOR_READ_FORMAT
+#define GL_IMPLEMENTATION_COLOR_READ_FORMAT 0x8B9B
+#endif
+#ifndef GL_SHADER_COMPILER
+#define GL_SHADER_COMPILER 0x8DFA
+#endif
+
 static int      g_vgl_inited = 0;
 static uint32_t g_swap_count = 0;
 
-/* Rolling 2.0-second FPS & memory metrics */
+/* Rolling 2.0-second FPS & memory metrics (also feeds SELECT+L HUD) */
 static uint64_t g_prev_swap_us     = 0;
 static uint64_t g_fps_win_start_us = 0;
 static uint32_t g_fps_win_swap     = 0;
 static uint64_t g_fps_win_max_us   = 0;
+static float    g_last_fps         = 60.0f;
+static float    g_last_avg_ms      = 16.7f;
+static float    g_last_max_ms      = 16.7f;
+static uint32_t g_last_lpddr_mb    = 0;
+static uint32_t g_last_cdram_mb    = 0;
+static uint32_t g_last_heap_mb     = 0;
+static int      g_hud_combo_held   = 0;
+
+/* Shader telemetry counters */
+static uint32_t g_shader_src_calls    = 0;
+static uint32_t g_shader_preprocessed = 0;
+static uint32_t g_shader_compile_ok   = 0;
+static uint32_t g_shader_compile_fail = 0;
+static uint64_t g_shader_compile_us   = 0;
+static uint32_t g_gl_error_count      = 0;
 
 /* Track last preprocessed shader source per shader handle for diagnostic dump on error */
 #define NG_SHADER_LOG_SLOTS 128
 typedef struct {
     GLuint shader;
     char  *src;
+    int    modified;
 } NgShaderSrcSlot;
 static NgShaderSrcSlot g_shader_srcs[NG_SHADER_LOG_SLOTS];
 
-static void remember_shader_src(GLuint shader, const char *src) {
+static void remember_shader_src(GLuint shader, const char *src, int modified) {
     int empty = -1;
     for (int i = 0; i < NG_SHADER_LOG_SLOTS; i++) {
         if (g_shader_srcs[i].shader == shader) {
             free(g_shader_srcs[i].src);
             g_shader_srcs[i].src = src ? strdup(src) : NULL;
+            g_shader_srcs[i].modified = modified;
             return;
         }
         if (empty < 0 && g_shader_srcs[i].shader == 0) empty = i;
     }
     int slot = (empty >= 0) ? empty : (int)(shader % NG_SHADER_LOG_SLOTS);
     free(g_shader_srcs[slot].src);
-    g_shader_srcs[slot].shader = shader;
-    g_shader_srcs[slot].src    = src ? strdup(src) : NULL;
+    g_shader_srcs[slot].shader   = shader;
+    g_shader_srcs[slot].src      = src ? strdup(src) : NULL;
+    g_shader_srcs[slot].modified = modified;
 }
 
-static const char *lookup_shader_src(GLuint shader) {
+static const NgShaderSrcSlot *lookup_shader_slot(GLuint shader) {
     for (int i = 0; i < NG_SHADER_LOG_SLOTS; i++) {
-        if (g_shader_srcs[i].shader == shader) return g_shader_srcs[i].src;
+        if (g_shader_srcs[i].shader == shader) return &g_shader_srcs[i];
     }
     return NULL;
+}
+
+static void sample_mem_stats(uint32_t *lpddr_mb, uint32_t *cdram_mb, uint32_t *heap_mb) {
+    SceKernelFreeMemorySizeInfo mi;
+    memset(&mi, 0, sizeof(mi));
+    mi.size = sizeof(mi);
+    if (sceKernelGetFreeMemorySize(&mi) >= 0) {
+        *lpddr_mb = (uint32_t)(mi.size_user / (1024u * 1024u));
+        *cdram_mb = (uint32_t)(mi.size_cdram / (1024u * 1024u));
+    }
+    struct mallinfo heap = mallinfo();
+    *heap_mb = (uint32_t)((size_t)heap.uordblks / (1024u * 1024u));
 }
 
 void egl_shim_ensure_vgl_init(void) {
@@ -114,6 +172,7 @@ void egl_shim_ensure_vgl_init(void) {
          renderer ? renderer : "(null)",
          version ? version : "(null)");
 
+    sample_mem_stats(&g_last_lpddr_mb, &g_last_cdram_mb, &g_last_heap_mb);
     vita_overlay_init();
 #ifdef NG_TEST_HARNESS
     test_harness_init();
@@ -125,17 +184,43 @@ int egl_shim_get_display_width(void) { return NG_DISPLAY_W; }
 int egl_shim_get_display_height(void) { return NG_DISPLAY_H; }
 uint32_t egl_shim_get_swap_count(void) { return g_swap_count; }
 
+void egl_shim_get_shader_stats(uint32_t *compiled_ok, uint32_t *compile_fail, uint32_t *preprocessed) {
+    if (compiled_ok)  *compiled_ok  = g_shader_compile_ok;
+    if (compile_fail) *compile_fail = g_shader_compile_fail;
+    if (preprocessed) *preprocessed = g_shader_preprocessed;
+}
+
 void egl_shim_swap_buffers(void) {
     if (!g_vgl_inited) return;
 
     uint32_t swap_idx = ++g_swap_count;
     uint64_t now = sceKernelGetProcessTimeWide();
 
+    /* Optional SELECT+L toggle for live [PERF]/[MEM] HUD (exclude SELECT+START exit chord) */
+    uint32_t btns = input_vita_get_buttons();
+    int hud_combo = ((btns & (SCE_CTRL_SELECT | SCE_CTRL_LTRIGGER)) == (SCE_CTRL_SELECT | SCE_CTRL_LTRIGGER)) &&
+                    !(btns & SCE_CTRL_START);
+    if (hud_combo && !g_hud_combo_held) {
+        vita_overlay_toggle();
+    }
+    g_hud_combo_held = hud_combo;
+
+    /* Check for any stray GL errors at frame boundary (must stay 0!) */
+    GLenum gl_err = glGetError();
+    if (gl_err != GL_NO_ERROR) {
+        g_gl_error_count++;
+        if (g_gl_error_count <= 20) {
+            LOGW("[EGL] GL error 0x%04x at swap=%u (total=%u)",
+                 (unsigned)gl_err, (unsigned)swap_idx, (unsigned)g_gl_error_count);
+        }
+    }
+
     if (swap_idx == 1) {
         g_fps_win_start_us = now;
         g_prev_swap_us = now;
         g_fps_win_swap = 1;
         g_fps_win_max_us = 0;
+        sample_mem_stats(&g_last_lpddr_mb, &g_last_cdram_mb, &g_last_heap_mb);
     } else {
         uint64_t frame_us = (now > g_prev_swap_us) ? (now - g_prev_swap_us) : 0;
         if (frame_us > g_fps_win_max_us) g_fps_win_max_us = frame_us;
@@ -147,26 +232,32 @@ void egl_shim_swap_buffers(void) {
             double avg_ms = (double)dt_us / ((double)dframes * 1000.0);
             double max_ms = (double)g_fps_win_max_us / 1000.0;
 
-            SceKernelFreeMemorySizeInfo mi;
-            memset(&mi, 0, sizeof(mi));
-            mi.size = sizeof(mi);
-            uint32_t lpddr_mb = 0, cdram_mb = 0;
-            if (sceKernelGetFreeMemorySize(&mi) >= 0) {
-                lpddr_mb = (uint32_t)(mi.size_user / (1024u * 1024u));
-                cdram_mb = (uint32_t)(mi.size_cdram / (1024u * 1024u));
-            }
-            struct mallinfo heap = mallinfo();
-            uint32_t heap_mb = (uint32_t)((size_t)heap.uordblks / (1024u * 1024u));
+            uint32_t lpddr_mb = 0, cdram_mb = 0, heap_mb = 0;
+            sample_mem_stats(&lpddr_mb, &cdram_mb, &heap_mb);
 
-            LOGI("[PERF] swap=%u fps=%.1f avg=%.1fms max=%.1fms lpddr=%uMB cdram=%uMB heap=%uMB",
+            g_last_fps      = (float)fps;
+            g_last_avg_ms   = (float)avg_ms;
+            g_last_max_ms   = (float)max_ms;
+            g_last_lpddr_mb = lpddr_mb;
+            g_last_cdram_mb = cdram_mb;
+            g_last_heap_mb  = heap_mb;
+
+            LOGI("[PERF] swap=%u fps=%.1f avg=%.1fms max=%.1fms lpddr=%uMB cdram=%uMB heap=%uMB shdr=%u/%u glerr=%u",
                  (unsigned)swap_idx, fps, avg_ms, max_ms,
-                 (unsigned)lpddr_mb, (unsigned)cdram_mb, (unsigned)heap_mb);
+                 (unsigned)lpddr_mb, (unsigned)cdram_mb, (unsigned)heap_mb,
+                 (unsigned)g_shader_compile_ok, (unsigned)g_shader_compile_fail,
+                 (unsigned)g_gl_error_count);
 
             g_fps_win_start_us = now;
             g_fps_win_swap = swap_idx;
             g_fps_win_max_us = 0;
         }
         g_prev_swap_us = now;
+    }
+
+    if (vita_overlay_is_enabled()) {
+        vita_overlay_draw_hud(g_last_fps, g_last_avg_ms, g_last_max_ms,
+                              g_last_lpddr_mb, g_last_cdram_mb, g_last_heap_mb);
     }
 
 #ifdef NG_TEST_HARNESS
@@ -207,7 +298,7 @@ NG_EGL_SOFTFP void sfp_glUniform4f(GLint location, GLfloat x, GLfloat y, GLfloat
 }
 
 /* --------------------------------------------------------------------------
- * GLSL ES 1.00 Preprocessor (M0_SYSTEMS.md §1.5) & Shader Compile Diagnostics
+ * GLSL ES 1.00 Preprocessor (M0_SYSTEMS.md §1.5) & Shader Compile Telemetry
  * Prevents CCGLProgram::compileShader() from calling abort() on SceShaccCg quirks.
  * -------------------------------------------------------------------------- */
 static int is_ident_char(char c) {
@@ -309,7 +400,7 @@ static char *glsl_strip_comments_and_nonascii(const char *src) {
     return out;
 }
 
-/* Pass 2: strip illegal GLSL ES 1.00 float 'f'/'F' suffixes (e.g. 0.3f -> 0.3) */
+/* Pass 2: strip illegal GLSL ES 1.00 float 'f'/'F' suffixes & normalize trailing-dot floats */
 static char *glsl_strip_float_suffixes(const char *src) {
     size_t slen = strlen(src);
     char *out = (char *)malloc(slen * 2u + 16u);
@@ -325,14 +416,12 @@ static char *glsl_strip_float_suffixes(const char *src) {
                 j++;
                 size_t frac_start = j;
                 while (j < slen && isdigit((unsigned char)src[j])) j++;
-                /* Copy digits + '.' */
                 memcpy(out + w, src + i, j - i);
                 w += (j - i);
                 /* Normalize trailing dot like "3." -> "3.0" */
                 if (j == frac_start && (j >= slen || !is_ident_char(src[j]))) {
                     out[w++] = '0';
                 }
-                /* Exponent */
                 if (j < slen && (src[j] == 'e' || src[j] == 'E')) {
                     size_t e0 = j++;
                     if (j < slen && (src[j] == '+' || src[j] == '-')) j++;
@@ -340,7 +429,6 @@ static char *glsl_strip_float_suffixes(const char *src) {
                     memcpy(out + w, src + e0, j - e0);
                     w += (j - e0);
                 }
-                /* Strip trailing f/F */
                 if (has_dot && j < slen && (src[j] == 'f' || src[j] == 'F') &&
                     (j + 1 >= slen || !is_ident_char(src[j + 1]))) {
                     j++;
@@ -396,7 +484,54 @@ static char *glsl_fix_uniform_initializers(const char *src) {
     return out;
 }
 
-static char *ng_preprocess_glsl(const char *raw) {
+/* Defensive water.fsh rewrite: rename local `float col` inside `float col(vec2 coord)` -> `_ng_col_acc` */
+static char *glsl_fix_water_local_col(const char *src) {
+    const char *fn = strstr(src, "float col(vec2 coord)");
+    if (!fn) return strdup(src);
+    const char *body_open = strchr(fn, '{');
+    if (!body_open) return strdup(src);
+
+    /* Find matching closing brace of float col(vec2 coord) */
+    int depth = 0;
+    const char *p = body_open;
+    const char *body_close = NULL;
+    while (*p) {
+        if (*p == '{') depth++;
+        else if (*p == '}') {
+            depth--;
+            if (depth == 0) { body_close = p; break; }
+        }
+        p++;
+    }
+    if (!body_close) return strdup(src);
+
+    size_t body_len = (size_t)(body_close - body_open + 1);
+    char *body = (char *)malloc(body_len + 1u);
+    if (!body) return strdup(src);
+    memcpy(body, body_open, body_len);
+    body[body_len] = '\0';
+
+    if (strstr(body, "float col") == NULL) {
+        free(body);
+        return strdup(src);
+    }
+
+    char *fixed_body = replace_whole_ident(body, "col", "_ng_col_acc");
+    free(body);
+
+    size_t pre_len  = (size_t)(body_open - src);
+    size_t post_len = strlen(body_close + 1);
+    size_t fb_len   = strlen(fixed_body);
+    char *out = (char *)malloc(pre_len + fb_len + post_len + 1u);
+    if (!out) { free(fixed_body); return strdup(src); }
+    memcpy(out, src, pre_len);
+    memcpy(out + pre_len, fixed_body, fb_len);
+    memcpy(out + pre_len + fb_len, body_close + 1, post_len + 1u);
+    free(fixed_body);
+    return out;
+}
+
+static char *ng_preprocess_glsl(const char *raw, int *out_modified) {
     char *s = glsl_strip_comments_and_nonascii(raw);
     char *t;
 
@@ -415,30 +550,56 @@ static char *ng_preprocess_glsl(const char *raw) {
     }
 
     /* Pass 5: known OBB shader fixes (M0_SYSTEMS.md §1.5) */
-    if (strstr(s, "vec4(a_position.xy,0,1)") != NULL) {
-        t = str_replace_all(s, "vec4(a_position.xy,0,1)", "vec4(a_position.xy, 0.0, 1.0)");
-        free(s); s = t;
+    static const struct {
+        const char *from;
+        const char *to;
+    } k_rewrites[] = {
+        /* lightningBolt.vsh / efx_blur.fsh / Glow.glsl / Blur.glsl / Ripple.glsl */
+        { "vec4(a_position.xy,0,1)",      "vec4(a_position.xy, 0.0, 1.0)" },
+        { "vec4(0, 0, 0, 0)",             "vec4(0.0, 0.0, 0.0, 0.0)" },
+        { "aryAttenuation[g_iFilterTime]", "aryAttenuation[9]" },
+        { "if(g_glowColorIdx == 0)",      "gl_FragColor = vec4OrgColor;\nif(g_glowColorIdx == 0)" },
+        { "dir /= dist;",                 "dir /= max(dist, 0.0001);" },
+        { "toPixel / _ng_dist",           "toPixel / max(_ng_dist, 0.0001)" },
+        /* efx_stream.fsh clean vector swizzles */
+        { "v_texCoord[0]",                "v_texCoord.x" },
+        { "v_texCoord[1]",                "v_texCoord.y" },
+        { "color[0]",                     "color.x" },
+        { "color[1]",                     "color.y" },
+        { "color[2]",                     "color.z" },
+        { "texColor[0]",                  "texColor.x" },
+        { "texColor[1]",                  "texColor.y" },
+        { "texColor[2]",                  "texColor.z" },
+        { "texColor[3]",                  "texColor.w" },
+        { "_ng_sample[0]",                "_ng_sample.x" },
+        { "_ng_sample[1]",                "_ng_sample.y" },
+        { "_ng_sample[2]",                "_ng_sample.z" },
+        { "_ng_sample[3]",                "_ng_sample.w" },
+        /* Defensive water.fsh rules (M0_SYSTEMS.md §1.3 #16 & §1.5) */
+        { "vec2(500, 500)",               "vec2(500.0, 500.0)" },
+        { "vec2(500,500)",                "vec2(500.0, 500.0)" },
+        { "/ 500;",                       "/ 500.0;" },
+        { "/ 500)",                       "/ 500.0)" },
+        { "dot(dx,dy)",                   "(dx * dy)" },
+        { "dot(dx, dy)",                  "(dx * dy)" },
+    };
+
+    for (size_t i = 0; i < sizeof(k_rewrites) / sizeof(k_rewrites[0]); i++) {
+        if (strstr(s, k_rewrites[i].from) != NULL) {
+            t = str_replace_all(s, k_rewrites[i].from, k_rewrites[i].to);
+            free(s);
+            s = t;
+        }
     }
-    if (strstr(s, "vec4(0, 0, 0, 0)") != NULL) {
-        t = str_replace_all(s, "vec4(0, 0, 0, 0)", "vec4(0.0, 0.0, 0.0, 0.0)");
-        free(s); s = t;
+
+    if (strstr(s, "float col(vec2 coord)") != NULL) {
+        t = glsl_fix_water_local_col(s);
+        free(s);
+        s = t;
     }
-    if (strstr(s, "aryAttenuation[g_iFilterTime]") != NULL) {
-        t = str_replace_all(s, "aryAttenuation[g_iFilterTime]", "aryAttenuation[9]");
-        free(s); s = t;
-    }
-    if (strstr(s, "if(g_glowColorIdx == 0)") != NULL) {
-        t = str_replace_all(s, "if(g_glowColorIdx == 0)",
-                            "gl_FragColor = vec4OrgColor;\nif(g_glowColorIdx == 0)");
-        free(s); s = t;
-    }
-    if (strstr(s, "dir /= dist;") != NULL) {
-        t = str_replace_all(s, "dir /= dist;", "dir /= max(dist, 0.0001);");
-        free(s); s = t;
-    }
-    if (strstr(s, "toPixel / _ng_dist") != NULL) {
-        t = str_replace_all(s, "toPixel / _ng_dist", "toPixel / max(_ng_dist, 0.0001)");
-        free(s); s = t;
+
+    if (out_modified) {
+        *out_modified = (strcmp(raw, s) != 0) ? 1 : 0;
     }
     return s;
 }
@@ -470,31 +631,50 @@ void gl_shim_ShaderSource(GLuint shader, GLsizei count, const GLchar *const *str
     }
     concat[pos] = '\0';
 
-    char *clean = ng_preprocess_glsl(concat);
+    int modified = 0;
+    char *clean = ng_preprocess_glsl(concat, &modified);
     free(concat);
+
+    g_shader_src_calls++;
+    if (modified) g_shader_preprocessed++;
 
     const GLchar *src_ptr = clean;
     GLint src_len = (GLint)strlen(clean);
-    remember_shader_src(shader, clean);
+    remember_shader_src(shader, clean, modified);
     glShaderSource(shader, 1, &src_ptr, &src_len);
     free(clean);
 }
 
 void gl_shim_CompileShader(GLuint shader) {
+    uint64_t t0 = sceKernelGetProcessTimeWide();
     glCompileShader(shader);
+    uint64_t dt_us = sceKernelGetProcessTimeWide() - t0;
+    g_shader_compile_us += dt_us;
+
     GLint status = GL_FALSE;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &status);
     if (status == GL_FALSE) {
+        g_shader_compile_fail++;
         char info[1024];
         GLsizei ilen = 0;
         memset(info, 0, sizeof(info));
         glGetShaderInfoLog(shader, (GLsizei)sizeof(info) - 1, &ilen, info);
-        LOGE("[GLSL] Compile FAILED for shader=%u: %s", (unsigned)shader, info);
-        const char *src = lookup_shader_src(shader);
-        if (src) {
-            LOGE("[GLSL] Failing preprocessed source:\n%.1200s", src);
+        LOGE("[SHADER] Compile FAILED shader=%u (fail=%u ok=%u dt=%.1fms): %s",
+             (unsigned)shader, (unsigned)g_shader_compile_fail,
+             (unsigned)g_shader_compile_ok, (double)dt_us / 1000.0, info);
+        const NgShaderSrcSlot *slot = lookup_shader_slot(shader);
+        if (slot && slot->src) {
+            LOGE("[SHADER] Failing preprocessed source:\n%.1200s", slot->src);
         }
         ng_log_flush();
+    } else {
+        g_shader_compile_ok++;
+        if (g_shader_compile_ok == 1 || (g_shader_compile_ok % 8u) == 0u || dt_us >= 20000ULL) {
+            LOGI("[SHADER] compile ok=%u fail=%u src=%u preprocessed=%u last=%.1fms total=%.1fms",
+                 (unsigned)g_shader_compile_ok, (unsigned)g_shader_compile_fail,
+                 (unsigned)g_shader_src_calls, (unsigned)g_shader_preprocessed,
+                 (double)dt_us / 1000.0, (double)g_shader_compile_us / 1000.0);
+        }
     }
 }
 
@@ -506,6 +686,36 @@ void gl_shim_DeleteProgram(GLuint program) {
 
 void gl_shim_GetIntegerv(GLenum pname, GLint *params) {
     if (!params) return;
+    /* Handle standard GLES2 query enums unsupported by vitaGL get_info.c to prevent GL_INVALID_ENUM */
+    switch (pname) {
+        case GL_SUBPIXEL_BITS:
+            *params = 4;
+            return;
+        case GL_ALIASED_POINT_SIZE_RANGE:
+            params[0] = 1;
+            params[1] = 64;
+            return;
+        case GL_ALIASED_LINE_WIDTH_RANGE:
+            params[0] = 1;
+            params[1] = 16;
+            return;
+        case GL_SAMPLE_BUFFERS:
+        case GL_SAMPLES:
+            *params = 0;
+            return;
+        case GL_IMPLEMENTATION_COLOR_READ_TYPE:
+            *params = GL_UNSIGNED_BYTE;
+            return;
+        case GL_IMPLEMENTATION_COLOR_READ_FORMAT:
+            *params = GL_RGBA;
+            return;
+        case GL_SHADER_COMPILER:
+            *params = GL_TRUE;
+            return;
+        default:
+            break;
+    }
+
     glGetIntegerv(pname, params);
     if (pname == GL_MAX_TEXTURE_SIZE && *params < 2048) {
         *params = 4096;

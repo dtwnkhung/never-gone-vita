@@ -1,0 +1,474 @@
+[NG][INFO] === Never Gone (Android v1.0.9) PS Vita Loader (NVGN00001) ===
+[NG][INFO] [MEM] startup                  lpddr=173 MB, cdram=112 MB, phycont=26 MB
+[NG][WARN] [CHK] kubridge.skprx     NOT FOUND at ur0:tai/kubridge.skprx or ux0:tai/kubridge.skprx (OK on Vita3K; required on real PS Vita)
+[NG][INFO] [CHK] libshacccg.suprx   FOUND at ur0:data/libshacccg.suprx (3407920 bytes)
+[NG][WARN] [CHK] fd_fix.skprx       NOT FOUND at ur0:tai/fd_fix.skprx or ux0:tai/fd_fix.skprx (OK on Vita3K; required on real PS Vita)
+[NG][INFO] [OBB] Indexed ux0:data/nevergone/main.9.com.hippiegame.nevergone.obb: 8644 entries (eocd=8644, stored=8644, deflated=0, cd=786 KB, size=668.27 MiB)
+[NG][INFO] [OBB] Mounted direct-OBB VFS (lru=32x64KB, loose_fallback=0)
+[NG][INFO] [EGL] Found ur0:data/libshacccg.suprx (3407920 bytes)
+[NG][INFO] [EGL] Initializing vitaGL (960x544, legacy=1MB, ram=36MB, cdram=80MB, phycont=16MB, circular=8MB)...
+[NG][INFO] [EGL] vitaGL ready: vendor="Rinnegatamante" renderer="SGX543MP4+" version="OpenGL ES 2.0 VitaGL"
+[NG][INFO] [OVERLAY] 2D vitaGL overlay ready (prog=1 vbo=2214612736 pos=0 col=1)
+[NG][INFO] [REPLAY] Loaded 5 script events from ux0:data/nevergone/replay.txt
+[NG][INFO] [MEM] after_vitaGL             lpddr=135 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [BOOT-STAGE]  10% VERIFYING LIBFFMPEG.SO...
+[NG][INFO] [BOOT] Loading ux0:data/nevergone/libffmpeg.so (expected size=14712492)...
+[NG][INFO] so_file_load: verified libffmpeg.so (size=14712492, sha256=f5e8392d27b182671be5070bc7aa5772a8b19711af222833651faf8516eacdde)
+[NG][INFO] Loaded libffmpeg.so @ 0x81610000 (span=21884 KB, reserve=22528 KB, syms=5404, reldyn=21927, relplt=173, init=1, exidx=45)
+[NG][INFO] so_resolve(libffmpeg.so): done (so=0, dynlib=188, vgl=0, unresolved=0)
+[NG][INFO] so_apply_kuser_patches_ffmpeg: 5/5 barrier + 43/43 cmpxchg patched (failed=0, barrier=0x810014bc, cmpxchg=0x810014c4)
+[NG][INFO] so_initialize(libffmpeg.so): running 1 init_array slots
+[NG][INFO] so_initialize(libffmpeg.so): completed 0 ctors
+[NG][INFO] [MEM] after_libffmpeg          lpddr=113 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [BOOT-STAGE]  30% VERIFYING LIBCOCOS2DCPP.SO...
+[NG][INFO] [BOOT] Loading ux0:data/nevergone/libcocos2dcpp.so (expected size=9684428)...
+[NG][INFO] so_file_load: verified libcocos2dcpp.so (size=9684428, sha256=94b1ef6a9469e261183ac08199c5b0eb65c0c40b81918ca097bd32920828eb5e)
+[NG][INFO] Loaded libcocos2dcpp.so @ 0x82e10000 (span=9632 KB, reserve=10240 KB, syms=31318, reldyn=84423, relplt=359, init=538, exidx=18899)
+[NG][INFO] so_resolve(libcocos2dcpp.so): done (so=26, dynlib=290, vgl=74, unresolved=0)
+[NG][INFO] so_apply_kuser_patches_cocos: 9/9 barrier + 9/9 cmpxchg patched (failed=0, barrier=0x810014bc, cmpxchg=0x810014c4)
+[NG][INFO] [BOOT-STAGE]  50% RUNNING C++ CONSTRUCTORS...
+[NG][INFO] so_initialize(libcocos2dcpp.so): running 538 init_array slots
+[NG][INFO] so_initialize(libcocos2dcpp.so): completed 537 ctors
+[NG][INFO] [MEM] after_libcocos2dcpp      lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [BOOT-STAGE]  65% INITIALIZING JNI...
+[NG][INFO] [KV] Loaded 1 entries from ux0:data/nevergone/save/prefs.kv
+[NG][INFO] [JNI] ng_jni_init complete (registered=65 static methods across 7 classes)
+[NG][INFO] [BOOT] Wired nativeInitBitmapDC @ 0x833459fd
+[NG][INFO] [BOOT] Wired Cocos2dxHelper_SendInfo @ 0x831e9611
+[NG][INFO] [BOOT] Calling JNI_OnLoad(&jvm, NULL) @ 0x83094699...
+[NG][INFO] [BOOT] JNI_OnLoad returned 0x00010004
+[NG][INFO] [BOOT] Calling nativeSetApkPath("ux0:data/nevergone/main.9.com.hippiegame.nevergone.obb") @ 0x83345bdd...
+[NG][INFO] [BOOT] nativeSetApkPath returned.
+[NG][INFO] [BOOT-STAGE]  85% STARTING COCOS2D-X & LUA...
+[NG][INFO] [BOOT] Calling Cocos2dxRenderer_nativeInit(960, 544) @ 0x830946a9...
+[NG][INFO] [SHADER] compile ok=1 fail=0 src=1 preprocessed=1 last=0.0ms total=0.0ms
+[NG][INFO] [SHADER] compile ok=8 fail=0 src=8 preprocessed=8 last=0.0ms total=0.0ms
+[NG][INFO] [SHADER] compile ok=16 fail=0 src=16 preprocessed=16 last=0.0ms total=0.0ms
+[NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxBitmap") -> 0x812666b8
+[NG][INFO] [BITMAP] createTextBitmap("00.0", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] Loaded TTF font ux0:data/nevergone/font.ttf (569208 bytes, ascent=1069 descent=-293 lineGap=0)
+[NG][INFO] [JNI] createTextBitmap -> void (nativeInitBitmapDC)
+[NG][INFO] [BITMAP] createTextBitmap("0.000", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] createTextBitmap("000", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] createTextBitmap("00.0", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] createTextBitmap("0.000", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [BITMAP] createTextBitmap("000", font="Arial", sz=24, align=0x13, 0x0)
+[NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxHelper") -> 0x81266758
+[NG][INFO] [JNI] getCocos2dxWritablePath -> "/nevergone"
+[NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxRenderer") -> 0x812667f8
+[NG][INFO] [JNI] setAnimationInterval -> stored target_frame_us
+[NG][INFO] [BOOT] Cocos2dxRenderer_nativeInit returned (AppDelegate & StartLua.lua initialized)!
+[NG][INFO] [MEM] after_nativeInit         lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [INPUT] Initialized (touch_panel=1919x1087, begin=0x833469cd move=0x83346a0d end=0x833469ed key=0x83346b1d)
+[NG][INFO] [BOOT] Main thread SceUID=0x40000015; entering nativeRender loop (SELECT+START to exit)
+[NG][INFO] [LOOP] frame=1
+[NG][INFO] [MEM] frame_1                  lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [BOOT-STAGE] Loading overlay ended at frame=1 (first_game_frame)
+[NG][INFO] [LOOP] frame=2
+[NG][INFO] [LOOP] frame=3
+[NG][INFO] [LOOP] frame=4
+[NG][INFO] [LOOP] frame=5
+[NG][INFO] [MEM] frame_10                 lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [JNI] getDeviceModel -> "PSVita"
+[NG][AND-D] [Device Model] SimpleAudioEngine() - deviceModel = PSVita
+[NG][INFO] [AUDIO] playEffect("/nevergone/assets/sound/Load/Logo_finVer.mp3", loop=0) -> id=1 [M1 stub]
+[NG][INFO] [JNI] playEffect -> streamId
+[NG][INFO] [MEM] frame_60                 lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][INFO] [CAP] Saved ux0:data/nevergone/cap/logo.ppm (frame=90, nonblack=0/522240, avg_luma=0.0)
+[NG][INFO] [LOOP] frame=120
+[NG][INFO] [PERF] swap=123 fps=60.8 avg=16.5ms max=69.3ms lpddr=103MB cdram=32MB heap=3MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=240
+[NG][INFO] [PERF] swap=243 fps=59.9 avg=16.7ms max=24.1ms lpddr=103MB cdram=32MB heap=3MB shdr=18/0 glerr=0
+[NG][INFO] [MEM] frame_300                lpddr=103 MB, cdram=32 MB, phycont=10 MB
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Rec_SDK/record_btn1_a.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Rec_SDK/record_btn1_b.png
+[NG][INFO] [JNI] getCurrentLanguage -> en
+[NG][INFO] [JNI] getBoolForKey -> JNI_FALSE
+[NG][INFO] [AUDIO] playBackgroundMusic("/nevergone/assets/sound/SingleLogin_Bgm.mp3", loop=1) [M1 stub]
+[NG][INFO] [JNI] playBackgroundMusic -> void
+[NG][INFO] [JNI] getBoolForKey("main.9.com.hippiegame.nevergone.obb") -> JNI_TRUE (direct-OBB active, skip unpack)
+[NG][INFO] [BITMAP] createTextBitmap("loading...", font="Arial", sz=35, align=0x13, 0x0)
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/Script/Game/StartLua.lua
+[NG][INFO] [PERF] swap=343 fps=48.9 avg=20.4ms max=397.4ms lpddr=103MB cdram=32MB heap=5MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=360
+[NG][INFO] [PERF] swap=466 fps=61.3 avg=16.3ms max=23.7ms lpddr=103MB cdram=32MB heap=5MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=480
+[NG][INFO] [PERF] swap=587 fps=60.2 avg=16.6ms max=23.1ms lpddr=103MB cdram=32MB heap=5MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=600
+[NG][INFO] [JNI] setBoolForKey -> void
+[NG][INFO] [BITMAP] createTextBitmap("Tap to start", font="Arial", sz=35, align=0x13, 0x0)
+[NG][INFO] [PERF] swap=708 fps=60.0 avg=16.7ms max=23.9ms lpddr=103MB cdram=32MB heap=5MB shdr=18/0 glerr=0
+[NG][INFO] [LOOP] frame=720
+[NG][INFO] [CAP] Saved ux0:data/nevergone/cap/title.ppm (frame=740, nonblack=0/522240, avg_luma=0.0)
+[NG][INFO] [REPLAY] touch (480.0, 350.0) active frames [760..770]
+[NG][AND-D] [cocos2d-x debug info] !!!!!!onTap is android
+[NG][AND-D] [cocos2d-x debug info] ~~~~~~~begin auto login
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Chrysanthemum.png
+[NG][AND-D] [cocos2d-x debug info] !!!!!!!login type = -1, openid = 
+[NG][AND-D] [cocos2d-x debug info] !!!!!!!login type = -1, openid = 
+[NG][AND-D] [cocos2d-x debug info] !!!!!!!login m_strSaveFileName = DMG_Guest
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/EndlessMooe_ui/PropertyAdd.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PhysicalPower/PhysicalPower_SJ.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Mercenary_ui/MercenarySkill.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/DailyAttendance_UI/ExtremityJop.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Mission_UI/dropMission.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/CommodityConfig/Fukubukuro/FukubukuroDeploy.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/CommodityConfig/Fukubukuro/SWeapons_atlas.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/CommodityConfig/Fukubukuro/SWeapons_Drop.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/PayConfig/GemList_4_Android.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/PayConfig/GoldList_4.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SinglePhysicalPower/SinglePhysicalAttribute.csv
+[NG][AND-D] [cocos2d-x debug info] !!!!!!OnLogin enter select hero
+[NG][AND-D] [cocos2d-x debug info] !!!!!!OnSelectCharacter is jailBreak
+[NG][INFO] [JNI] getCocos2dxUUID -> uuid
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/ArmbandCSV/Armband.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/ArmbandCSV/Armband.csv
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleLogin_default.plist
+[NG][INFO] [AUDIO] playBackgroundMusic("/nevergone/assets/sound/SingleSelectHero_bj.mp3", loop=1) [M1 stub]
+[NG][INFO] [STDERR] libpng warning: iCCP: known incorrect sRGB profile
+[NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init 
+[NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init step1
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/Singleselechero.plist
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/Singleselechero.png
+[NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init step2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_a.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_a.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/T_E01_default.plist
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/T_E01_default.png
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_e01_default.plist
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_e01_default.png
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_b.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_b.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_c.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_c.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+[NG][INFO] [SHADER] compile ok=24 fail=0 src=24 preprocessed=24 last=0.0ms total=0.0ms
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_b.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_b.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_c.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_c.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_a.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_a.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_b.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_b.actData
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+[NG][INFO] [SHADER] compile ok=32 fail=0 src=32 preprocessed=32 last=0.0ms total=0.0ms
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+[NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+[NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init step3
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/SmallSpiderWebPNG.plist
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/SmallSpiderWebPNG.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/xrzhezhao01.png
+[NG][INFO] [AUDIO] playEffect("gamescene_ui/SingleLogin_UI/SingleSelectHero/audio/StoneMoving.mp3", loop=0) -> id=2 [M1 stub]
+[NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init step4
+[NG][INFO] [STDERR] libpng warning: iCCP: known incorrect sRGB profile
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_frame.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/PlayerBar_Exp1.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/PlayerBar_Exp2.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = PLAYER_UI/player_00_Head_icon01.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = PLAYER_UI/player_00_Head_icon01.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_frame2.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_blood_bar.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/BossBlood_UI/End01.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_energy_bar.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/BossBlood_UI/End02.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/stamina_guide.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_w_power_01.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_super_bar.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_super_bar2.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/ach_icon.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/ach_icon_s.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/skills_icon.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/skills_icon_s.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/seting_b.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/seting_b_s.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/LogOut_icon.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/LogOut_icon_s.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/arrow_pic_a.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/arrow_pic_b.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/btn_unfold_a.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/btn_unfold_b.png
+[NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/fction_bg.png
+[NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init end
+[NG][AND-D] [cocos2d-x debug info] ~~~~~~~end auto login
+[NG][INFO] [PERF] swap=806 fps=48.5 avg=20.6ms max=435.9ms lpddr=103MB cdram=32MB heap=7MB shdr=32/0 glerr=0
+[NG][INFO] [LOOP] frame=840
+[NG][INFO] [CAP] Saved ux0:data/nevergone/cap/after_tap.ppm (frame=920, nonblack=0/522240, avg_luma=0.0)
+[NG][INFO] [PERF] swap=924 fps=58.7 avg=17.0ms max=68.5ms lpddr=103MB cdram=32MB heap=7MB shdr=32/0 glerr=0
+[NG][INFO] [REPLAY] Reached quit frame=950, exiting cleanly

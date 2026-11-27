@@ -52,6 +52,10 @@ endif()
 if(NOT EXISTS "${KUBRIDGE_STUB}")
   message(FATAL_ERROR "Missing kubridge stub (${KUBRIDGE_STUB}). Run `bash tools/setup_deps.sh` first.")
 endif()
+set(NG_FONT_TTF "${CMAKE_SOURCE_DIR}/third_party/fonts/font.ttf")
+if(NOT EXISTS "${NG_FONT_TTF}")
+  message(FATAL_ERROR "Missing bundled TTF font (${NG_FONT_TTF}). Run `bash tools/setup_deps.sh` first.")
+endif()
 
 set(NG_SOURCES
   src/main.c
@@ -87,6 +91,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   ${CMAKE_SOURCE_DIR}/third_party/falso_jni
   ${CMAKE_SOURCE_DIR}/third_party/kubridge_inc
   ${CMAKE_SOURCE_DIR}/third_party/vitaGL/source
+  ${CMAKE_SOURCE_DIR}/third_party/stb
+  ${CMAKE_SOURCE_DIR}/third_party/dr_libs
 )
 
 target_link_libraries(${PROJECT_NAME}
@@ -153,4 +159,5 @@ vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} ${PROJECT_NAME}.self
   FILE "${LIVEAREA_DIR}/livearea/contents/bg.png" sce_sys/livearea/contents/bg.png
   FILE "${LIVEAREA_DIR}/livearea/contents/startup.png" sce_sys/livearea/contents/startup.png
   FILE "${LIVEAREA_DIR}/livearea/contents/template.xml" sce_sys/livearea/contents/template.xml
+  FILE "${NG_FONT_TTF}" assets/font.ttf
 )

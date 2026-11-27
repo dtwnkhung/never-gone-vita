@@ -32,7 +32,8 @@ typedef enum {
 
 typedef enum {
     ANCHOR_ABS = 0,
-    ANCHOR_BOOT = 1, /* B+<delta> after StartLua / mainLoop ready */
+    ANCHOR_BOOT = 1,     /* B+<delta> or M+<delta> after entering nativeRender loop */
+    ANCHOR_STARTLUA = 2, /* S+<delta> after StartLua.lua opened */
 } FrameAnchor;
 
 typedef struct {
@@ -49,6 +50,7 @@ typedef struct {
     uint8_t lx, ly, rx, ry;
     char name[64];
     int done;
+    int logged;
 } ReplayEvent;
 
 static ReplayEvent g_events[MAX_EVENTS];
@@ -56,6 +58,7 @@ static int g_event_cnt = 0;
 static int g_inited = 0;
 static volatile uint32_t g_cur_swap = 0;
 static volatile int32_t g_boot_frame = -1;
+static volatile int32_t g_startlua_frame = -1;
 
 static FrameSpec parse_frame_spec(const char *tok) {
     FrameSpec fs;
@@ -64,6 +67,9 @@ static FrameSpec parse_frame_spec(const char *tok) {
     if (!tok || !tok[0]) return fs;
     if ((tok[0] == 'B' || tok[0] == 'b' || tok[0] == 'M' || tok[0] == 'm') && tok[1] == '+') {
         fs.anchor = ANCHOR_BOOT;
+        fs.offset = atoi(tok + 2);
+    } else if ((tok[0] == 'S' || tok[0] == 's') && tok[1] == '+') {
+        fs.anchor = ANCHOR_STARTLUA;
         fs.offset = atoi(tok + 2);
     } else {
         fs.anchor = ANCHOR_ABS;
@@ -79,6 +85,13 @@ static int resolve_frame(const FrameSpec *fs, uint32_t *out_frame) {
     }
     if (fs->anchor == ANCHOR_BOOT) {
         int32_t base = g_boot_frame;
+        if (base < 0) return 0;
+        int32_t v = base + fs->offset;
+        *out_frame = (v > 0) ? (uint32_t)v : 0u;
+        return 1;
+    }
+    if (fs->anchor == ANCHOR_STARTLUA) {
+        int32_t base = g_startlua_frame;
         if (base < 0) return 0;
         int32_t v = base + fs->offset;
         *out_frame = (v > 0) ? (uint32_t)v : 0u;
@@ -191,6 +204,9 @@ void test_harness_on_log(const char *msg) {
     if (g_boot_frame < 0 && strstr(msg, "entering nativeRender loop") != NULL) {
         g_boot_frame = (int32_t)g_cur_swap;
     }
+    if (g_startlua_frame < 0 && strstr(msg, "StartLua.lua") != NULL) {
+        g_startlua_frame = (int32_t)g_cur_swap;
+    }
 }
 
 void test_harness_apply_ctrl(SceCtrlData *pad) {
@@ -204,6 +220,18 @@ void test_harness_apply_ctrl(SceCtrlData *pad) {
         uint32_t f0 = 0, f1 = 0;
         if (!resolve_frame(&ev->f0, &f0) || !resolve_frame(&ev->f1, &f1)) continue;
         if (frame >= f0 && frame <= f1) {
+            if (!ev->logged) {
+                ev->logged = 1;
+                if (ev->kind == EV_BTN) {
+                    LOGI("[REPLAY] btn 0x%x active frames [%u..%u]",
+                         (unsigned)ev->buttons, (unsigned)f0, (unsigned)f1);
+                } else {
+                    LOGI("[REPLAY] stick (%u,%u,%u,%u) active frames [%u..%u]",
+                         (unsigned)ev->lx, (unsigned)ev->ly,
+                         (unsigned)ev->rx, (unsigned)ev->ry,
+                         (unsigned)f0, (unsigned)f1);
+                }
+            }
             if (ev->kind == EV_BTN) {
                 pad->buttons |= ev->buttons;
             } else if (ev->kind == EV_STICK) {
@@ -221,16 +249,24 @@ void test_harness_apply_touch(SceTouchData *td, float max_x, float max_y) {
     if (!td || g_event_cnt == 0) return;
 
     uint32_t frame = g_cur_swap;
+    const float disp_w = (float)egl_shim_get_display_width();
+    const float disp_h = (float)egl_shim_get_display_height();
+
     for (int i = 0; i < g_event_cnt; i++) {
         ReplayEvent *ev = &g_events[i];
         if (ev->kind != EV_TOUCH) continue;
         uint32_t f0 = 0, f1 = 0;
         if (!resolve_frame(&ev->f0, &f0) || !resolve_frame(&ev->f1, &f1)) continue;
         if (frame >= f0 && frame <= f1) {
+            if (!ev->logged) {
+                ev->logged = 1;
+                LOGI("[REPLAY] touch (%.1f, %.1f) active frames [%u..%u]",
+                     (double)ev->x, (double)ev->y, (unsigned)f0, (unsigned)f1);
+            }
             td->reportNum = 1;
             td->report[0].id = 0;
-            float rx = (ev->x / 960.0f) * max_x;
-            float ry = (ev->y / 544.0f) * max_y;
+            float rx = (ev->x / disp_w) * max_x;
+            float ry = (ev->y / disp_h) * max_y;
             if (rx < 0.0f) rx = 0.0f;
             if (ry < 0.0f) ry = 0.0f;
             if (rx > max_x) rx = max_x;
@@ -246,9 +282,13 @@ static void dump_framebuffer_ppm(const char *name, uint32_t swap_idx) {
     const int W = egl_shim_get_display_width();
     const int H = egl_shim_get_display_height();
     size_t rgba_sz = (size_t)W * (size_t)H * 4u;
-    uint8_t *rgba = (uint8_t *)malloc(rgba_sz);
-    if (!rgba) {
+    size_t row_sz  = (size_t)W * 3u;
+    uint8_t *rgba    = (uint8_t *)malloc(rgba_sz);
+    uint8_t *row_rgb = (uint8_t *)malloc(row_sz);
+    if (!rgba || !row_rgb) {
         LOGE("[CAP] Failed to allocate %u B for %s", (unsigned)rgba_sz, name);
+        free(rgba);
+        free(row_rgb);
         return;
     }
     memset(rgba, 0, rgba_sz);
@@ -270,6 +310,7 @@ static void dump_framebuffer_ppm(const char *name, uint32_t swap_idx) {
     if (fd < 0) {
         LOGE("[CAP] Failed to open %s (rc=0x%08x)", path, (unsigned)fd);
         free(rgba);
+        free(row_rgb);
         return;
     }
 
@@ -277,9 +318,9 @@ static void dump_framebuffer_ppm(const char *name, uint32_t swap_idx) {
     int hlen = snprintf(hdr, sizeof(hdr), "P6\n%d %d\n255\n", W, H);
     sceIoWrite(fd, hdr, (SceSize)hlen);
 
-    uint8_t row_rgb[960 * 3];
     uint32_t nonblack = 0;
     uint64_t luma_sum = 0;
+    /* OpenGL glReadPixels returns bottom-to-top rows; flip to top-to-bottom for P6 PPM */
     for (int y = H - 1; y >= 0; y--) {
         const uint8_t *src = rgba + (size_t)y * (size_t)W * 4u;
         uint8_t *dst = row_rgb;
@@ -293,14 +334,16 @@ static void dump_framebuffer_ppm(const char *name, uint32_t swap_idx) {
             src += 4;
             dst += 3;
         }
-        sceIoWrite(fd, row_rgb, (SceSize)(W * 3));
+        sceIoWrite(fd, row_rgb, (SceSize)row_sz);
     }
     sceIoClose(fd);
+    free(row_rgb);
     free(rgba);
 
     double avg = (double)luma_sum / (double)((uint64_t)W * (uint64_t)H * 3ULL);
     LOGI("[CAP] Saved %s (frame=%u, nonblack=%u/%u, avg_luma=%.1f)",
          path, (unsigned)swap_idx, (unsigned)nonblack, (unsigned)(W * H), avg);
+    ng_log_flush();
 }
 
 void test_harness_before_swap(uint32_t swap_idx) {

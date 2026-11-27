@@ -20,6 +20,7 @@ int      egl_shim_get_display_width(void);
 int      egl_shim_get_display_height(void);
 void     egl_shim_swap_buffers(void);
 uint32_t egl_shim_get_swap_count(void);
+void     egl_shim_get_shader_stats(uint32_t *compiled_ok, uint32_t *compile_fail, uint32_t *preprocessed);
 
 /* ALL 7 mandatory pcs("aapcs") softfp wrappers for libGLESv2 functions taking float by value.
  * MUST be registered in dynlib.c BEFORE vglGetProcAddress() fallback! */

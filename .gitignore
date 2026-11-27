@@ -20,6 +20,9 @@ third_party/kubridge/
 third_party/kubridge_inc/
 third_party/vitaGL/
 third_party/falso_jni/
+third_party/stb/
+third_party/dr_libs/
+third_party/fonts/
 assets/
 obb0
 *.apk

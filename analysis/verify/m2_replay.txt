@@ -1,0 +1,7 @@
+# M2 Verification Replay Script for Never Gone (NVGN00001)
+# Capture Hippie Game logo, TapToStart ("Tap to start"), and post-tap crypt/character screen
+cap B+90 logo
+cap B+740 title
+touch B+760 B+770 480 350
+cap B+920 after_tap
+quit B+950

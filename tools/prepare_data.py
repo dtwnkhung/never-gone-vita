@@ -593,7 +593,7 @@ def main() -> int:
     ap.add_argument(
         "--font",
         default=None,
-        help="Optional free TTF/OTF font copied to <dst>/font.ttf (auto-checks assets_vita/font.ttf)",
+        help="Optional free TTF/OTF font copied to <dst>/font.ttf (auto-checks third_party/fonts/font.ttf, then assets_vita/font.ttf)",
     )
     ap.add_argument(
         "--extract-video",
@@ -623,19 +623,41 @@ def main() -> int:
         print(f"[prepare_data] VERIFY PASSED -> {dst_dir}")
         return 0
 
-    # Resolve font if provided or present at assets_vita/font.ttf (optional in M1)
+    # Resolve font if provided or present at third_party/fonts/font.ttf (fallback assets_vita/font.ttf)
     font_src = args.font
     if font_src is None:
-        auto_font = os.path.join(repo_root, "assets_vita", "font.ttf")
-        if os.path.isfile(auto_font):
-            font_src = auto_font
+        for candidate in (
+            os.path.join(repo_root, "third_party", "fonts", "font.ttf"),
+            os.path.join(repo_root, "assets_vita", "font.ttf"),
+        ):
+            if os.path.isfile(candidate):
+                font_src = candidate
+                break
 
     # Idempotent fast path when manifest already matches and --force is not set
     if not args.force and manifest_matches(dst_dir, args.align):
         print(f"[prepare_data] Manifest already matches in {dst_dir} (use --force to rewrite); verifying...")
         if font_src:
-            verify_font_file(font_src)
-            shutil.copy2(font_src, os.path.join(dst_dir, "font.ttf"))
+            font_src_abs = os.path.abspath(os.path.expanduser(font_src))
+            fsz = verify_font_file(font_src_abs)
+            dst_font = os.path.join(dst_dir, "font.ttf")
+            tmp_font = dst_font + ".tmp"
+            shutil.copy2(font_src_abs, tmp_font)
+            os.replace(tmp_font, dst_font)
+            _, fsha = sha256_file(dst_font)
+            print(f"[prepare_data] Updated font.ttf ({fsz:,} B, sha256={fsha[:16]}...) from {font_src_abs}")
+            manifest_path = os.path.join(dst_dir, "manifest.json")
+            try:
+                with open(manifest_path, "r", encoding="utf-8") as mf:
+                    m = json.load(mf)
+                m["font"] = {"source": font_src_abs, "size": fsz, "sha256": fsha}
+                tmp_manifest = manifest_path + ".tmp"
+                with open(tmp_manifest, "w", encoding="utf-8") as mf:
+                    json.dump(m, mf, indent=2)
+                    mf.write("\n")
+                os.replace(tmp_manifest, manifest_path)
+            except Exception:
+                pass
         if args.extract_video and not os.path.isfile(os.path.join(dst_dir, "video", "enemy10_01.mp4")):
             extract_video_from_obb(os.path.join(dst_dir, OBB_OUT_NAME), dst_dir)
         verify_deployed_dir(dst_dir, align=args.align)

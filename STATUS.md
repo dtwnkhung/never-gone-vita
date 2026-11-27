@@ -1,10 +1,10 @@
 # STATUS — Never Gone PS Vita (`NVGN00001`)
 
-- **Mốc hiện tại**: M5 (Đánh bóng, sửa `B001`, dọn log release, HUD & `README.md` — chờ review độc lập)
-- **Việc đang làm**:
-  - Đã đóng `B001` (**FIXED**): thay `RGBtoHSV`/`HSVtoRGB` trong `ng_preprocess_glsl()` (`src/reimpl/egl_shim.c`) bằng bản branchless Sam Hocevar tránh hazard `VTEST` của `SceShaccCg`; áo choàng Dawn trong Town & Stage 1 `Snowfel` hiển thị đỏ thẫm đúng màu gốc (`m5_perf_{town_entry,combat_attack,combat_hud}.png`).
-  - Đã lọc log debug guest (`prio <= 3`) trong bản release (`#ifndef NG_TEST_HARNESS`), dời HUD `SELECT+L` sang top-center không che thanh HP, và viết `README.md` tiếng Việt đầy đủ hướng dẫn M6.
-  - Xác minh Vita3K (`--strict-null`): Test (`15ed4313...`) chạy qua Town + Stage 1 @ `59.9–60.8 FPS`, `shdr=254/0 glerr=0`, `0 [invalid_access]`, `28` `.gxp` trong `shader_cache/`; Release (`8bb4919c...`, `0` `test_harness` symbol, LiveArea 8-bit OK) boot sạch @ `60 FPS`, `0` dòng spam debug.
-  - Đang gửi commit M5 cho `reviewer`.
-- **Review gần nhất**: `caa9d57` (M4) — **APPROVE** (`analysis/reviews/caa9d57.md`).
+- **Mốc hiện tại**: Hoàn tất **M0 → M5 (`m5-done`)** — chờ **M6** (kiểm thử máy PS Vita thật)
+- **Việc vừa hoàn thành**:
+  - Độc lập `reviewer` chấm **APPROVE** cho commit M5 `e4494df` (`analysis/reviews/e4494df.md`).
+  - Đã finalize và gắn tag `m5-done`; sẵn sàng VPK release `build_vita/never_gone_vita.vpk` (`0` symbol `test_harness`, `sceUserMainThreadStackSize=4 MiB`, `_newlib_heap_size_user=192 MiB`, LiveArea 8-bit indexed hợp lệ).
+  - Đã đóng toàn bộ bug mở (`BUGS.md`: `B001` **FIXED** — áo choàng Dawn đỏ thẫm chuẩn trong Town & Stage 1).
+  - Đã hoàn tất tài liệu `README.md` (tiếng Việt) hướng dẫn plugin, dữ liệu, build `NG_REAL_VITA=ON`, điều khiển & checklist M6.
+- **Review gần nhất**: `e4494df` (M5) — **APPROVE** (`analysis/reviews/e4494df.md`).
 - **Blocker**: Không có.

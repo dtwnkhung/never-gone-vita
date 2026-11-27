@@ -17,6 +17,7 @@ sce_sys/livearea/contents/*.png
 extracted/
 third_party/ref/
 third_party/kubridge/
+third_party/kubridge_inc/
 third_party/vitaGL/
 third_party/falso_jni/
 assets/

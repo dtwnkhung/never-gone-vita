@@ -6,4 +6,4 @@ Quy tắc:
 
 | ID | Mốc | Trạng thái | Mô tả | Commit / Bằng chứng |
 |----|-----|------------|-------|---------------------|
-| — | M0 | OPEN | Chờ hoàn tất cổng khảo sát khả thi M0 (`analysis/M0_FEASIBILITY.md`). | — |
+| — | M0 | CLOSED | Cổng khảo sát khả thi M0 hoàn tất với kết luận **GO** (`analysis/M0_FEASIBILITY.md`), không phát hiện blocker không giải quyết được. | `analysis/M0_FEASIBILITY.md` |

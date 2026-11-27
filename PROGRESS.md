@@ -6,11 +6,11 @@
 | M1 | DONE (`m1-done`) | Dual-SO loader (`libffmpeg.so` → `libcocos2dcpp.so`), `66/66` `__kuser_*` patches, `398/398` UND + `68/68` `pcs("aapcs")`, OBB VFS `STORED` 4KB-aligned, `65` JNI. Vita3K `NVGN00001` boot qua `StartLua.lua`, 2520 frame @ 60 FPS, `0 [invalid_access]`. Review `5309794` **APPROVE**. |
 | M2 | DONE (`m2-done`) | `vitaGL` + tiền xử lý GLSL ES 1.00 (`32/32` shader ok, `0 GL_INVALID_*`) + `Cocos2dxBitmap` (`stb_truetype` + `NotoSans-Regular.ttf`) + `vita_overlay` + 3 ảnh PNG sắc nét (`logo`, `title` `"Tap to start"`, `after_tap`). Review `c610063` **APPROVE**. |
 | M3 | DONE (`m3-done`) | `sceAudioOut` 44.1 kHz stereo mixer (`dr_mp3`+`dr_wav`, `peak=32768 rms=6425.1`), OpenSL stub, OBB LRU cache `100.0%`, `MAP_FIXED`, `local_storage.c` escaping 2048 B, `video_vita.c` `SendInfo`, 3 PNG verified. Review `fee63de` **APPROVE**. |
-| M4 | IN_REVIEW | `input_vita.{c,h}` 16-slot multi-touch + map tay cầm PS Vita hiệu chuẩn `0 px` theo HUD `960×544` (Left Stick/D-pad, `□` A, `○` B, `×` C, `△` A+C, `L`/`R` Item, `START`/`SELECT`, `SELECT+L` HUD, Front Touch); sửa KV buffer `2048 B` (`ng_jni.c`) + refcount `audio_vita.c`. Xác minh 2 lượt Vita3K (`m4_fresh` tạo `DMG_01.sData` 656 B + `m4_play` cold reload → Town → `Snowfel` Stage 1 chiến đấu @ 60.1 FPS, `0 [invalid_access]`, `0 GL_INVALID_*`, 11 PNG sắc nét). Chờ `reviewer`. |
-| M5 | PENDING | Hiệu năng, dọn log release, LiveArea 8-bit colormap, VPK release + README |
+| M4 | DONE (`m4-done`) | `input_vita.{c,h}` 16-slot multi-touch + map tay cầm PS Vita hiệu chuẩn `0 px` theo HUD `960×544` (Left Stick/D-pad, `□` A, `○` B, `×` C, `△` A+C, `L`/`R` Item, `START`/`SELECT`, `SELECT+L` HUD, Front Touch); sửa KV buffer `2048 B` (`ng_jni.c`) + refcount `audio_vita.c`. Xác minh 2 lượt Vita3K (`m4_fresh` + `m4_play` qua `Snowfel` Stage 1 @ 60.1 FPS, `0 [invalid_access]`, `0 GL_INVALID_*`, 11 PNG). Review `caa9d57` **APPROVE**. |
+| M5 | IN_PROGRESS | Sửa `adjObjColor.glsl` (`B001` áo Dawn xanh lá→đỏ), dọn log release (`NG_TEST_HARNESS=OFF`), căn lại vị trí HUD `vita_overlay`, kiểm tra `shader_cache` & `[PERF]`/`[MEM]`, LiveArea 8-bit, VPK release + `README.md`. |
 | M6 | PENDING | Kiểm thử phần cứng PS Vita thật |
 
 ## Trạng thái tạm dừng
-- **Mốc hiện tại**: M4 (đã xác minh đầy đủ chơi offline qua màn đầu `Snowfel` bằng tay cầm Vita & tạo/nạp lại `DMG_01.sData`; đang chờ review độc lập).
-- **Bước tiếp theo cụ thể**: Hoàn tất review M4 (`analysis/reviews/<sha>.md`), gắn tag `m4-done`, chuyển sang M5 (dọn log đường nóng release `NG_TEST_HARNESS=OFF`, đo `[PERF]`/`[MEM]`, viết `README.md`, kiểm chứng VPK release cuối cùng).
-- **Commit xanh cuối cùng**: `a61d438` (`m3-done`).
+- **Mốc hiện tại**: M5 (vừa chuyển từ M4 `m4-done`; đang triển khai sửa lỗi shader `B001`, tối ưu log release, dọn HUD và viết `README.md`).
+- **Bước tiếp theo cụ thể**: `loader-abi` xử lý `B001` (`adjObjColor.glsl`), lọc log release & chỉnh HUD `vita_overlay`; `infra-data` viết `README.md`; sau đó build + verify Vita3K `m5_perf` & review độc lập.
+- **Commit xanh cuối cùng**: `caa9d57` (`m4-done` sau commit finalize).

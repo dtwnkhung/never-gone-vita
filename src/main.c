@@ -117,10 +117,11 @@ int main(int argc, char *argv[]) {
     log_free_mem("startup");
     check_required_plugins();
 
-    /* 1. Initialize virtual OBB filesystem BEFORE guest ctors and nativeInit */
+    /* 1. Initialize virtual OBB filesystem & sceAudioOut mixer BEFORE guest ctors and nativeInit */
     if (bionic_io_init(NG_OBB_PATH) != 0) {
         LOGW("[BOOT] Direct-OBB mount warning for %s (continuing; check data deployment)", NG_OBB_PATH);
     }
+    audio_vita_init();
 
     /* 2. Initialize vitaGL BEFORE loading/init so GL context is ready for Cocos2d-x nativeInit */
     egl_shim_ensure_vgl_init();
@@ -243,6 +244,7 @@ int main(int argc, char *argv[]) {
     fn_native_init(&jni, NULL, 960, 544);
     LOGI("[BOOT] Cocos2dxRenderer_nativeInit returned (AppDelegate & StartLua.lua initialized)!");
     log_free_mem("after_nativeInit");
+    bionic_io_log_obb_stats("after_nativeInit");
 
     /* 7. Initialize PS Vita input and enter main render loop */
     input_vita_init(&g_mod_cocos, &jni);
@@ -276,6 +278,11 @@ int main(int argc, char *argv[]) {
             char tag[32];
             snprintf(tag, sizeof(tag), "frame_%u", (unsigned)frame);
             log_free_mem(tag);
+        }
+        if (frame == 120 || frame == 360 || (frame > 0 && (frame % 600) == 0)) {
+            char tag[32];
+            snprintf(tag, sizeof(tag), "frame_%u", (unsigned)frame);
+            bionic_io_log_obb_stats(tag);
         }
     }
 

@@ -1,0 +1,1434 @@
+[14:51:30.885] |I| [init_config]: input-installed-path: NVGN00001
+[14:51:30.885] |I| [init_config]: log-level: debug
+[14:51:30.886] |I| [main]: Vita3K v0.2.1 4385-749044d9
+[14:51:30.886] |I| [main]: OS: macOS Tahoe (26.6.2)
+[14:51:30.886] |I| [main]: CPU: Apple M5 | 10 Threads | NEON
+[14:51:30.886] |I| [main]: Available ram memory: 24576 MiB
+[14:51:30.886] |I| [init]: Base path: /Applications/Vita3K.app/Contents/Resources/
+[14:51:30.886] |I| [init]: VitaFS path: /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs
+[14:51:30.886] |I| [export_library_init_taihen]: taiHEN: HLE module initialized
+[14:51:30.886] |I| [load_cached_apps]: Apps cache source metadata differs from installed content; rebuilding.
+[14:51:30.887] |I| [run]: Booting game 'NVGN00001'
+[14:51:31.130] |D| [set_phase]: App session phase: Idle -> Launching
+[mvk-info] MoltenVK version 1.4.1, supporting Vulkan version 1.4.334.
+	The following 153 Vulkan extensions are supported:
+	VK_KHR_16bit_storage v1
+	VK_KHR_8bit_storage v1
+	VK_KHR_bind_memory2 v1
+	VK_KHR_buffer_device_address v1
+	VK_KHR_calibrated_timestamps v1
+	VK_KHR_copy_commands2 v1
+	VK_KHR_create_renderpass2 v1
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_deferred_host_operations v4
+	VK_KHR_depth_stencil_resolve v1
+	VK_KHR_descriptor_update_template v1
+	VK_KHR_device_group v4
+	VK_KHR_device_group_creation v1
+	VK_KHR_driver_properties v1
+	VK_KHR_dynamic_rendering v1
+	VK_KHR_dynamic_rendering_local_read v1
+	VK_KHR_external_fence v1
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_format_feature_flags2 v2
+	VK_KHR_fragment_shader_barycentric v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_get_surface_capabilities2 v1
+	VK_KHR_global_priority v1
+	VK_KHR_image_format_list v1
+	VK_KHR_imageless_framebuffer v1
+	VK_KHR_incremental_present v2
+	VK_KHR_index_type_uint8 v1
+	VK_KHR_line_rasterization v1
+	VK_KHR_load_store_op_none v1
+	VK_KHR_maintenance1 v2
+	VK_KHR_maintenance2 v1
+	VK_KHR_maintenance3 v1
+	VK_KHR_maintenance4 v2
+	VK_KHR_maintenance5 v1
+	VK_KHR_maintenance6 v1
+	VK_KHR_maintenance7 v1
+	VK_KHR_maintenance8 v1
+	VK_KHR_maintenance9 v1
+	VK_KHR_map_memory2 v1
+	VK_KHR_multiview v1
+	VK_KHR_portability_subset v1
+	VK_KHR_present_id v1
+	VK_KHR_present_id2 v1
+	VK_KHR_present_wait v1
+	VK_KHR_present_wait2 v1
+	VK_KHR_push_descriptor v2
+	VK_KHR_relaxed_block_layout v1
+	VK_KHR_robustness2 v1
+	VK_KHR_sampler_mirror_clamp_to_edge v3
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_separate_depth_stencil_layouts v1
+	VK_KHR_shader_draw_parameters v1
+	VK_KHR_shader_expect_assume v1
+	VK_KHR_shader_float_controls v4
+	VK_KHR_shader_float_controls2 v1
+	VK_KHR_shader_float16_int8 v1
+	VK_KHR_shader_fma v1
+	VK_KHR_shader_integer_dot_product v1
+	VK_KHR_shader_maximal_reconvergence v1
+	VK_KHR_shader_non_semantic_info v1
+	VK_KHR_shader_quad_control v1
+	VK_KHR_shader_relaxed_extended_instruction v1
+	VK_KHR_shader_subgroup_extended_types v1
+	VK_KHR_shader_subgroup_rotate v2
+	VK_KHR_shader_subgroup_uniform_control_flow v1
+	VK_KHR_shader_terminate_invocation v1
+	VK_KHR_spirv_1_4 v1
+	VK_KHR_storage_buffer_storage_class v1
+	VK_KHR_surface v25
+	VK_KHR_surface_maintenance1 v1
+	VK_KHR_surface_protected_capabilities v1
+	VK_KHR_swapchain v70
+	VK_KHR_swapchain_maintenance1 v1
+	VK_KHR_swapchain_mutable_format v1
+	VK_KHR_synchronization2 v1
+	VK_KHR_timeline_semaphore v2
+	VK_KHR_uniform_buffer_standard_layout v1
+	VK_KHR_variable_pointers v1
+	VK_KHR_vertex_attribute_divisor v1
+	VK_KHR_vulkan_memory_model v3
+	VK_KHR_zero_initialize_workgroup_memory v1
+	VK_EXT_4444_formats v1
+	VK_EXT_buffer_device_address v2
+	VK_EXT_calibrated_timestamps v2
+	VK_EXT_debug_marker v4
+	VK_EXT_debug_report v10
+	VK_EXT_debug_utils v2
+	VK_EXT_depth_clip_control v1
+	VK_EXT_descriptor_indexing v2
+	VK_EXT_extended_dynamic_state v1
+	VK_EXT_extended_dynamic_state2 v1
+	VK_EXT_extended_dynamic_state3 v2
+	VK_EXT_external_memory_host v1
+	VK_EXT_external_memory_metal v1
+	VK_EXT_fragment_shader_interlock v1
+	VK_EXT_global_priority v2
+	VK_EXT_global_priority_query v1
+	VK_EXT_hdr_metadata v3
+	VK_EXT_headless_surface v1
+	VK_EXT_host_image_copy v1
+	VK_EXT_host_query_reset v1
+	VK_EXT_image_2d_view_of_3d v1
+	VK_EXT_image_robustness v1
+	VK_EXT_index_type_uint8 v1
+	VK_EXT_inline_uniform_block v1
+	VK_EXT_layer_settings v2
+	VK_EXT_legacy_dithering v2
+	VK_EXT_line_rasterization v1
+	VK_EXT_load_store_op_none v1
+	VK_EXT_memory_budget v1
+	VK_EXT_metal_objects v2
+	VK_EXT_metal_surface v1
+	VK_EXT_non_seamless_cube_map v1
+	VK_EXT_pipeline_creation_cache_control v3
+	VK_EXT_pipeline_creation_feedback v1
+	VK_EXT_pipeline_robustness v1
+	VK_EXT_post_depth_coverage v1
+	VK_EXT_primitive_topology_list_restart v1
+	VK_EXT_private_data v1
+	VK_EXT_provoking_vertex v1
+	VK_EXT_robustness2 v1
+	VK_EXT_sample_locations v1
+	VK_EXT_scalar_block_layout v1
+	VK_EXT_separate_stencil_usage v1
+	VK_EXT_shader_atomic_float v1
+	VK_EXT_shader_demote_to_helper_invocation v1
+	VK_EXT_shader_stencil_export v1
+	VK_EXT_shader_subgroup_ballot v1
+	VK_EXT_shader_subgroup_vote v1
+	VK_EXT_shader_viewport_index_layer v1
+	VK_EXT_subgroup_size_control v2
+	VK_EXT_surface_maintenance1 v1
+	VK_EXT_swapchain_colorspace v5
+	VK_EXT_swapchain_maintenance1 v1
+	VK_EXT_texel_buffer_alignment v1
+	VK_EXT_texture_compression_astc_hdr v1
+	VK_EXT_tooling_info v1
+	VK_EXT_vertex_attribute_divisor v3
+	VK_AMD_gpu_shader_half_float v2
+	VK_AMD_negative_viewport_height v1
+	VK_AMD_shader_image_load_store_lod v1
+	VK_AMD_shader_trinary_minmax v1
+	VK_GOOGLE_display_timing v1
+	VK_IMG_format_pvrtc v1
+	VK_INTEL_shader_integer_functions2 v1
+	VK_MVK_macos_surface v3
+	VK_MVK_moltenvk v37
+	VK_NV_fragment_shader_barycentric v1
+[mvk-info] GPU device:
+	model: Apple M5
+	type: Integrated
+	vendorID: 0x106b
+	deviceID: 0x1a060209
+	pipelineCacheUUID: DB445FF2-1A06-0209-0000-000100000000
+	GPU memory available: 18186 MB
+	GPU memory used: 0 MB
+	Metal Shading Language 3.2
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Apple 9
+		GPU Family Mac 2
+		Read-Write Texture Tier 2
+[mvk-info] Created VkInstance for Vulkan version 1.0.334, as requested by app, with the following 6 Vulkan extensions enabled:
+	VK_KHR_device_group_creation v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_surface v25
+	VK_EXT_layer_settings v2
+	VK_EXT_metal_surface v1
+[14:51:31.169] |I| [create]: Vulkan RGBA4444 optimal tiling features: { SampledImage | ColorAttachment | ColorAttachmentBlend | BlitSrc | BlitDst | SampledImageFilterLinear | TransferSrc | TransferDst }; surface usage query: Success
+[mvk-info] Vulkan semaphores using MTLEvent.
+[14:51:31.169] |I| [create]: Vulkan device: Apple M5
+[14:51:31.169] |I| [create]: Driver version: 0.2.2209
+[mvk-info] Descriptor sets binding resources using Metal3 argument buffers.
+[mvk-info] Created VkDevice to run on GPU Apple M5 with the following 16 Vulkan extensions enabled:
+	VK_KHR_buffer_device_address v1
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_device_group v4
+	VK_KHR_external_memory v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_image_format_list v1
+	VK_KHR_maintenance1 v2
+	VK_KHR_maintenance2 v1
+	VK_KHR_portability_subset v1
+	VK_KHR_shader_float16_int8 v1
+	VK_KHR_storage_buffer_storage_class v1
+	VK_KHR_swapchain v70
+	VK_KHR_uniform_buffer_standard_layout v1
+	VK_EXT_external_memory_host v1
+	VK_EXT_fragment_shader_interlock v1
+	VK_EXT_global_priority v2
+[14:51:31.175] |I| [setup]: Your device support high deep stencil quality
+[14:51:31.175] |I| [setup]: Present mode: Fifo
+[mvk-info] Created 3 swapchain images with size (960, 544) and contents scale 1.0 in layer CAMetalLayer: SDL3_cocoametalview (0x935909b60) on screen Built-in Retina Display.
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[14:51:31.177] |I| [init_overlay_font_dirs]: Overlay font firmware dir: /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/sa0/data/font/pvf/
+[14:51:31.177] |I| [init_overlay_font_dirs]: Overlay font system dirs: 3 entries
+[14:51:31.177] |D| [init_overlay_font_dirs]:   system font dir: /System/Library/Fonts/
+[14:51:31.177] |D| [init_overlay_font_dirs]:   system font dir: /Library/Fonts/
+[14:51:31.177] |D| [init_overlay_font_dirs]:   system font dir: /Users/<redacted>/Library/Fonts/
+[14:51:31.178] |I| [late_init]: Vulkan RGBA4444 render surfaces: native
+[14:51:31.178] |I| [late_init]: The Vulkan renderer is using texture viewport for better performance
+[14:51:31.178] |I| [late_init]: Using the following memory mapping method: Disabled
+[14:51:31.178] |I| [set_async_compilation]: Enabling asynchronous pipeline compilation with 4 threads
+[14:51:31.229] |I| [load_app_impl]: CPU Optimisation state: true
+[14:51:31.229] |I| [load_app_impl]: ngs state: true
+[14:51:31.229] |I| [load_app_impl]: Resolution multiplier: 1
+[14:51:31.229] |I| [load_app_impl]: modules mode: Automatic
+[14:51:31.229] |I| [load_app_impl]: Title: Never Gone
+[14:51:31.229] |I| [load_app_impl]: Serial: NVGN00001
+[14:51:31.229] |I| [load_app_impl]: Version: 1.09
+[14:51:31.229] |I| [load_app_impl]: Category: gd
+[14:51:31.231] |I| [load_module]: Loading module "app0:eboot.bin"
+[14:51:31.235] |I| [load_self]: Loaded module segment 0 @ [0x81000000 - 0x81101FE4 / 0x81000000] (size: 0x00101FE4) of module app0:eboot.bin
+[14:51:31.235] |I| [load_self]: Loaded module segment 1 @ [0x81130000 - 0x81485F50 / 0x81130000] (size: 0x00355F50) of module app0:eboot.bin
+[14:51:31.235] |I| [load_self]: Linking SELF app0:eboot.bin...
+[14:51:31.235] |I| [load_self]: eboot.bin module NID: 0xBFC6891C
+[14:51:31.235] |D| [load_var_exports]: 	NID 0x6C2224BA (NID_MODULE_INFO) at 0x811010A0
+[14:51:31.235] |D| [load_var_exports]: 	NID 0x70FBA1E7 (SCE_PROC_PARAMS) at 0x811010FC
+[14:51:31.235] |I| [operator()]: Module never_gone_vita (at "app0:eboot.bin") loaded
+[14:51:31.235] |I| [load_app_impl]: Main executable never_gone_vita (eboot.bin) loaded
+[14:51:31.235] |I| [load_app_impl]: Main executable NID: 0xBFC6891C (for the NID attribute of a patch)
+[14:51:31.235] |I| [get_patches]: Found 0 patches for titleid NVGN00001
+[14:51:31.235] |D| [load]: No cheat file found for NVGN00001 in /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/cheats
+[14:51:31.235] |I| [load_module]: Loading module "os0:kd/bootimage.skprx"
+[14:51:31.246] |I| [load_self]: Loaded module segment 0 @ [0x80006000 - 0x80310E5C / 0x81000000] (size: 0x0030AE5C) of module os0:kd/bootimage.skprx
+[14:51:31.246] |I| [load_self]: Linking SELF os0:kd/bootimage.skprx...
+[14:51:31.246] |D| [load_var_exports]: 	NID 0x936C8A78 (SYSLYB) at 0x800060D8
+[14:51:31.246] |D| [load_var_exports]: 	NID 0x6C2224BA (NID_MODULE_INFO) at 0x80006000
+[14:51:31.246] |I| [operator()]: Module SceKernelBootimage (at "os0:kd/bootimage.skprx") loaded
+[14:51:31.246] |I| [load_module]: Loading module "os0:kd/sysmodule.skprx"
+[14:51:31.246] |I| [load_self]: Loaded module segment 0 @ [0x80311000 - 0x80313D74 / 0x81000000] (size: 0x00002D74) of module os0:kd/sysmodule.skprx
+[14:51:31.246] |I| [load_self]: Loaded module segment 1 @ [0x80314000 - 0x80314004 / 0x81003000] (size: 0x00000004) of module os0:kd/sysmodule.skprx
+[14:51:31.246] |I| [load_self]: Linking ELF os0:kd/sysmodule.skprx...
+[14:51:31.246] |D| [load_var_exports]: 	NID 0x936C8A78 (SYSLYB) at 0x80312468
+[14:51:31.246] |D| [load_var_exports]: 	NID 0x6C2224BA (NID_MODULE_INFO) at 0x80312010
+[14:51:31.246] |D| [load_var_imports]: 	NID NOT FOUND 0x99EEBD1F (UNRECOGNISED) at 0x80313CD0, setting to stub value 0xDEADBEEF
+[14:51:31.246] |I| [operator()]: Module SceSysmodule (at "os0:kd/sysmodule.skprx") loaded
+[14:51:31.246] |I| [load_module]: Loading module "vs0:sys/external/libc.suprx"
+[14:51:31.247] |I| [load_self]: vs0:sys/external/libc.suprx: Skipping special segment 0x6FFFFF01...
+[14:51:31.247] |I| [load_self]: Loaded module segment 0 @ [0x80316000 - 0x803678A4 / 0x81000000] (size: 0x000518A4) of module vs0:sys/external/libc.suprx
+[14:51:31.247] |I| [load_self]: Loaded module segment 1 @ [0x80368000 - 0x8036A8A0 / 0x81052000] (size: 0x000028A0) of module vs0:sys/external/libc.suprx
+[14:51:31.247] |I| [load_self]: Linking SELF vs0:sys/external/libc.suprx...
+[14:51:31.247] |D| [load_var_exports]: 	NID 0x936C8A78 (SYSLYB) at 0x8035D314
+[14:51:31.247] |D| [load_var_exports]: 	NID 0x6C2224BA (NID_MODULE_INFO) at 0x803524DC
+[14:51:31.247] |I| [operator()]: Module SceLibc (at "vs0:sys/external/libc.suprx") loaded
+[14:51:31.247] |I| [load_module]: Loading module "vs0:sys/external/libfios2.suprx"
+[14:51:31.248] |I| [load_self]: vs0:sys/external/libfios2.suprx: Skipping special segment 0x6FFFFF01...
+[14:51:31.248] |I| [load_self]: Loaded module segment 0 @ [0x8036B000 - 0x80397CBF / 0x81000000] (size: 0x0002CCBF) of module vs0:sys/external/libfios2.suprx
+[14:51:31.248] |I| [load_self]: Loaded module segment 1 @ [0x80398000 - 0x8039D255 / 0x8102D000] (size: 0x00005255) of module vs0:sys/external/libfios2.suprx
+[14:51:31.248] |I| [load_self]: Linking SELF vs0:sys/external/libfios2.suprx...
+[14:51:31.248] |D| [load_var_exports]: 	NID 0x936C8A78 (SYSLYB) at 0x80397BC8
+[14:51:31.248] |D| [load_var_exports]: 	NID 0x6C2224BA (NID_MODULE_INFO) at 0x8038EF08
+[14:51:31.248] |I| [operator()]: Module SceLibFios2 (at "vs0:sys/external/libfios2.suprx") loaded
+[14:51:31.248] |I| [load_module]: Loading module "vs0:sys/external/libSceFt2.suprx"
+[14:51:31.249] |I| [load_self]: Loaded module segment 0 @ [0x8039E000 - 0x803EEF04 / 0x81000000] (size: 0x00050F04) of module vs0:sys/external/libSceFt2.suprx
+[14:51:31.249] |I| [load_self]: Loaded module segment 1 @ [0x803EF000 - 0x803EF2F4 / 0x81051000] (size: 0x000002F4) of module vs0:sys/external/libSceFt2.suprx
+[14:51:31.249] |I| [load_self]: Linking SELF vs0:sys/external/libSceFt2.suprx...
+[14:51:31.249] |D| [load_var_exports]: 	NID 0x936C8A78 (SYSLYB) at 0x803DA7DC
+[14:51:31.249] |D| [load_var_exports]: 	NID 0x6C2224BA (NID_MODULE_INFO) at 0x803D9F10
+[14:51:31.249] |I| [operator()]: Module SceLibft2 (at "vs0:sys/external/libSceFt2.suprx") loaded
+[14:51:31.249] |I| [load_module]: Loading module "vs0:sys/external/libpvf.suprx"
+[14:51:31.250] |I| [load_self]: Loaded module segment 0 @ [0x803F0000 - 0x803FFF14 / 0x81000000] (size: 0x0000FF14) of module vs0:sys/external/libpvf.suprx
+[14:51:31.250] |I| [load_self]: Loaded module segment 1 @ [0x80400000 - 0x80400008 / 0x81010000] (size: 0x00000008) of module vs0:sys/external/libpvf.suprx
+[14:51:31.250] |I| [load_self]: Linking SELF vs0:sys/external/libpvf.suprx...
+[14:51:31.250] |D| [load_var_exports]: 	NID 0x936C8A78 (SYSLYB) at 0x803FE710
+[14:51:31.250] |D| [load_var_exports]: 	NID 0x6C2224BA (NID_MODULE_INFO) at 0x803FE300
+[14:51:31.250] |I| [operator()]: Module SceLibPvf (at "vs0:sys/external/libpvf.suprx") loaded
+[14:51:31.250] |D| [load_taihen_config]: taiHEN: no config.txt found
+[14:51:31.250] |I| [read_pipeline_cache]: Found pipeline cache, reading...
+[14:51:31.251] |I| [read_pipeline_cache]: Pipeline cache read and loaded
+[14:51:31.279] |D| [start_module]: Running module_start of library: SceSysmodule at address 0x80311CC9
+[14:51:31.320] |W| [operator()]: Stubbed ksceKernelRegisterProcEventHandler import called. (Immediately run create and start callbacks on current thread)
+[14:51:31.320] |I| [start_module]: Module SceSysmodule (at "os0:kd/sysmodule.skprx") module_start returned 0x0
+[14:51:31.320] |D| [start_module]: Running module_start of library: SceLibc at address 0x80316871
+[14:51:31.350] |I| [start_module]: Module SceLibc (at "vs0:sys/external/libc.suprx") module_start returned 0x0
+[14:51:31.355] |D| [start_module]: Running module_start of library: SceLibFios2 at address 0x8036B001
+[14:51:31.387] |W| [operator()]: Stubbed sceKernelGetProcessId import called. (pid: 1)
+[14:51:31.387] |I| [start_module]: Module SceLibFios2 (at "vs0:sys/external/libfios2.suprx") module_start returned 0x0
+[14:51:31.387] |D| [set_phase]: App session phase: Launching -> Running
+[14:51:31.387] |I| [run]: Game started: Never Gone (NVGN00001)
+[14:51:31.389] |I| [precompile_shader]: Program Compiled 1/12
+[14:51:31.389] |D| [operator()]: Overlay font: loaded '/Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/sa0/data/font/pvf/ltn0.pvf' (index 0) for character 0x50 (codepage 0)
+[14:51:31.390] |D| [operator()]: Overlay font: loaded '/Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/sa0/data/font/pvf/ltn0.pvf' (index 0) for character 0x31 (codepage 0)
+[14:51:31.392] |D| [operator()]: Overlay font: loaded '/Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/sa0/data/font/pvf/ltn0.pvf' (index 0) for character 0x38 (codepage 0)
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[14:51:31.398] |I| [precompile_shader]: Program Compiled 2/12
+[14:51:31.406] |I| [precompile_shader]: Program Compiled 3/12
+[14:51:31.415] |I| [precompile_shader]: Program Compiled 4/12
+[14:51:31.424] |I| [precompile_shader]: Program Compiled 5/12
+[14:51:31.433] |I| [precompile_shader]: Program Compiled 6/12
+[14:51:31.438] |I| [export_sceIoOpen]: Opening file: tty0:
+[14:51:31.439] |I| [precompile_shader]: Skipped 2 duplicate messages..
+[14:51:31.439] |I| [precompile_shader]: Program Compiled 7/12
+[14:51:31.440] |W| [operator()]: Unimplemented sceAppUtilInit import called.
+[14:51:31.440] |W| [io_error_impl]: create_dir (_sceIoMkdir) returned 0x80010011
+[14:51:31.440] |W| [remove_file]: Skipped 6 duplicate messages..
+[14:51:31.440] |E| [remove_file]: File does not exist at path: /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/nevergone/nevergone.log (target path: ux0:data/nevergone/nevergone.log)
+[14:51:31.440] |E| [remove_file]: Cannot remove file: ux0:data/nevergone/nevergone.log (ux0:/data/nevergone/nevergone.log)
+[14:51:31.440] |E| [remove_file]: Error code: 0 (Undefined error: 0)
+[14:51:31.440] |W| [io_error_impl]: remove_file (sceIoRemove) returned 0x80010002
+[14:51:31.440] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/nevergone.log
+[14:51:31.441] |I| [export_sceClibPrintf]: [NG][INFO] === Never Gone (Android v1.0.9) PS Vita Loader (NVGN00001) ===
+
+[14:51:31.442] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] startup                  lpddr=173 MB, cdram=112 MB, phycont=26 MB
+
+[14:51:31.442] |E| [stat_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ur0/tai/kubridge.skprx (target path: ur0:tai/kubridge.skprx)
+[14:51:31.442] |W| [io_error_impl]: stat_file (_sceIoGetstat) returned 0x80010002
+[14:51:31.442] |E| [stat_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ux0/tai/kubridge.skprx (target path: ux0:tai/kubridge.skprx)
+[14:51:31.442] |W| [io_error_impl]: stat_file (_sceIoGetstat) returned 0x80010002
+[14:51:31.442] |I| [export_sceClibPrintf]: [NG][WARN] [CHK] kubridge.skprx     NOT FOUND at ur0:tai/kubridge.skprx or ux0:tai/kubridge.skprx (OK on Vita3K; required on real PS Vita)
+
+[14:51:31.442] |I| [export_sceClibPrintf]: [NG][INFO] [CHK] libshacccg.suprx   FOUND at ur0:data/libshacccg.suprx (3407920 bytes)
+
+[14:51:31.442] |E| [stat_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ur0/tai/fd_fix.skprx (target path: ur0:tai/fd_fix.skprx)
+[14:51:31.442] |W| [io_error_impl]: stat_file (_sceIoGetstat) returned 0x80010002
+[14:51:31.442] |E| [stat_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ux0/tai/fd_fix.skprx (target path: ux0:tai/fd_fix.skprx)
+[14:51:31.442] |W| [io_error_impl]: stat_file (_sceIoGetstat) returned 0x80010002
+[14:51:31.442] |I| [export_sceClibPrintf]: [NG][WARN] [CHK] fd_fix.skprx       NOT FOUND at ur0:tai/fd_fix.skprx or ux0:tai/fd_fix.skprx (OK on Vita3K; required on real PS Vita)
+
+[14:51:31.443] |W| [io_error_impl]: create_dir (_sceIoMkdir) returned 0x80010011
+[14:51:31.443] |W| [export_sceIoOpen]: Skipped 5 duplicate messages..
+[14:51:31.443] |I| [export_sceIoOpen]: Opening file: ux0:/data/nevergone/proc/cpuinfo
+[14:51:31.448] |I| [precompile_shader]: Program Compiled 8/12
+[14:51:31.455] |I| [export_sceIoOpen]: Opening file: ux0:/data/nevergone/proc/meminfo
+[14:51:31.455] |I| [export_sceIoOpen]: Opening file: ux0:/data/nevergone/proc/urandom
+[14:51:31.455] |E| [stat_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/nevergone/assets (target path: ux0:data/nevergone/assets)
+[14:51:31.455] |W| [io_error_impl]: stat_file (_sceIoGetstat) returned 0x80010002
+[14:51:31.455] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/main.9.com.hippiegame.nevergone.obb
+[14:51:31.455] |I| [precompile_shader]: Program Compiled 9/12
+[14:51:31.459] |I| [export_sceClibPrintf]: [NG][INFO] [OBB] Indexed ux0:data/nevergone/main.9.com.hippiegame.nevergone.obb: 8644 entries (eocd=8644, stored=8644, deflated=0, cd=786 KB, size=668.27 MiB)
+
+[14:51:31.459] |I| [export_sceClibPrintf]: [NG][INFO] [OBB] Mounted direct-OBB VFS (lru=32x64KB, loose_fallback=0)
+
+[14:51:31.459] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] sceAudioOut mixer ready: port=1 sr=44100 stereo S16LE grain=1024 voices=16 cache=6MB
+
+[14:51:31.464] |I| [precompile_shader]: Program Compiled 10/12
+[14:51:31.472] |I| [precompile_shader]: Program Compiled 11/12
+[14:51:31.481] |I| [precompile_shader]: Program Compiled 12/12
+[14:51:31.486] |I| [export_sceClibPrintf]: [NG][INFO] [EGL] Found ur0:data/libshacccg.suprx (3407920 bytes)
+
+[14:51:31.486] |W| [io_error_impl]: create_dir (_sceIoMkdir) returned 0x80010011
+[14:51:31.486] |W| [export_sceClibPrintf]: Skipped 2 duplicate messages..
+[14:51:31.486] |I| [export_sceClibPrintf]: [NG][INFO] [EGL] Initializing vitaGL (960x544, legacy=1MB, ram=36MB, cdram=80MB, phycont=16MB, circular=8MB)...
+
+[14:51:31.486] |W| [io_error_impl]: create_dir (_sceIoMkdir) returned 0x80010011
+[14:51:31.486] |W| [operator()]: Skipped 7 duplicate messages..
+[14:51:31.486] |W| [operator()]: Stubbed sceAppMgrGetBudgetInfo import called. (not system mode)
+[14:51:31.486] |W| [operator()]: Stubbed sceGxmVshInitialize import called. (sceGxmInitialize)
+[14:51:31.529] |W| [operator()]: Stubbed sceGxmMapFragmentUsseMemory import called. (always return success)
+[14:51:31.603] |W| [operator()]: Stubbed sceGxmMapVertexUsseMemory import called. (always return success)
+[14:51:31.605] |W| [operator()]: Stubbed sceGxmSetVisibilityBuffer import called. (Set all visible)
+[14:51:31.606] |I| [export_sceClibPrintf]: [NG][INFO] [EGL] vitaGL ready: vendor="Rinnegatamante" renderer="SGX543MP4+" version="OpenGL ES 2.0 VitaGL"
+
+[14:51:31.608] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/35/35054F68B8864618.gxp
+[14:51:31.609] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/46/465548B7DA32DD38.gxp
+[14:51:31.610] |I| [export_sceClibPrintf]: [NG][INFO] [OVERLAY] 2D vitaGL overlay ready (prog=1 vbo=2214612736 pos=0 col=1)
+
+[14:51:31.610] |I| [export_sceIoOpen]: Opening file: ux0:/data/nevergone/replay.txt
+[14:51:31.613] |I| [export_sceClibPrintf]: [NG][INFO] [REPLAY] Loaded 5 script events from ux0:data/nevergone/replay.txt
+
+[14:51:31.613] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] after_vitaGL             lpddr=135 MB, cdram=32 MB, phycont=10 MB
+
+[14:51:31.613] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT-STAGE]  10% VERIFYING LIBFFMPEG.SO...
+
+[14:51:31.616] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Loading ux0:data/nevergone/libffmpeg.so (expected size=14712492)...
+
+[14:51:31.617] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/libffmpeg.so
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[14:51:31.705] |I| [export_sceClibPrintf]: [NG][INFO] so_file_load: verified libffmpeg.so (size=14712492, sha256=f5e8392d27b182671be5070bc7aa5772a8b19711af222833651faf8516eacdde)
+
+[14:51:31.706] |D| [export_kuKernelMemProtect]: kuKernelMemProtect: addr=0x81600000 len=23068672 prot=0x70 -> perm=3
+[14:51:31.708] |E| [call_import]: Import function for NID 0x38B70744 not found (thread name: NVGN00001, thread ID: 1073741845)
+[14:51:31.708] |I| [export_sceClibPrintf]: [NG][INFO] Loaded libffmpeg.so @ 0x81610000 (span=21884 KB, reserve=22528 KB, syms=5404, reldyn=21927, relplt=173, init=1, exidx=45)
+
+[14:51:31.709] |I| [export_sceClibPrintf]: [NG][INFO] so_resolve(libffmpeg.so): done (so=0, dynlib=188, vgl=0, unresolved=0)
+
+[14:51:31.710] |I| [export_sceClibPrintf]: [NG][INFO] so_apply_kuser_patches_ffmpeg: 5/5 barrier + 43/43 cmpxchg patched (failed=0, barrier=0x8100150c, cmpxchg=0x81001514)
+
+[14:51:31.710] |I| [export_sceClibPrintf]: [NG][INFO] so_initialize(libffmpeg.so): running 1 init_array slots
+
+[14:51:31.710] |I| [export_sceClibPrintf]: [NG][INFO] so_initialize(libffmpeg.so): completed 0 ctors
+
+[14:51:31.710] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] after_libffmpeg          lpddr=113 MB, cdram=32 MB, phycont=10 MB
+
+[14:51:31.710] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT-STAGE]  30% VERIFYING LIBCOCOS2DCPP.SO...
+
+[14:51:31.710] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Loading ux0:data/nevergone/libcocos2dcpp.so (expected size=9684428)...
+
+[14:51:31.710] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/libcocos2dcpp.so
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[14:51:31.767] |I| [export_sceClibPrintf]: [NG][INFO] so_file_load: verified libcocos2dcpp.so (size=9684428, sha256=94b1ef6a9469e261183ac08199c5b0eb65c0c40b81918ca097bd32920828eb5e)
+
+[14:51:31.768] |D| [export_kuKernelMemProtect]: kuKernelMemProtect: addr=0x82E00000 len=10485760 prot=0x70 -> perm=3
+[14:51:31.769] |I| [export_sceClibPrintf]: [NG][INFO] Loaded libcocos2dcpp.so @ 0x82e10000 (span=9632 KB, reserve=10240 KB, syms=31318, reldyn=84423, relplt=359, init=538, exidx=18899)
+
+[14:51:31.771] |I| [export_sceClibPrintf]: [NG][INFO] so_resolve(libcocos2dcpp.so): done (so=26, dynlib=290, vgl=74, unresolved=0)
+
+[14:51:31.771] |I| [export_sceClibPrintf]: [NG][INFO] so_apply_kuser_patches_cocos: 9/9 barrier + 9/9 cmpxchg patched (failed=0, barrier=0x8100150c, cmpxchg=0x81001514)
+
+[14:51:31.771] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT-STAGE]  50% RUNNING C++ CONSTRUCTORS...
+
+[14:51:31.772] |I| [export_sceClibPrintf]: [NG][INFO] so_initialize(libcocos2dcpp.so): running 538 init_array slots
+
+[14:51:31.809] |I| [export_sceClibPrintf]: [NG][INFO] so_initialize(libcocos2dcpp.so): completed 537 ctors
+
+[14:51:31.809] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] after_libcocos2dcpp      lpddr=103 MB, cdram=32 MB, phycont=10 MB
+
+[14:51:31.809] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT-STAGE]  65% INITIALIZING JNI...
+
+[14:51:31.809] |I| [export_sceIoOpen]: Opening file: ux0:/data/nevergone/save/prefs.kv
+[14:51:31.812] |I| [export_sceClibPrintf]: [NG][INFO] [KV] prefs: loaded 1 entries from ux0:data/nevergone/save/prefs.kv (skipped=0)
+
+[14:51:31.812] |I| [export_sceClibPrintf]: [NG][INFO] [KV] ng_prefs_init() -> entries=1 (ux0:data/nevergone/save/prefs.kv)
+
+[14:51:31.813] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] ng_jni_init complete (registered=65 static methods across 7 classes)
+
+[14:51:31.813] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Wired nativeInitBitmapDC @ 0x833459fd
+
+[14:51:31.813] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Wired Cocos2dxHelper_SendInfo @ 0x831e9611
+
+[14:51:31.813] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Calling JNI_OnLoad(&jvm, NULL) @ 0x83094699...
+
+[14:51:31.813] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] JNI_OnLoad returned 0x00010004
+
+[14:51:31.813] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Calling nativeSetApkPath("ux0:data/nevergone/main.9.com.hippiegame.nevergone.obb") @ 0x83345bdd...
+
+[14:51:31.814] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] nativeSetApkPath returned.
+
+[14:51:31.814] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT-STAGE]  85% STARTING COCOS2D-X & LUA...
+
+[14:51:31.814] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Calling Cocos2dxRenderer_nativeInit(960, 544) @ 0x830946a9...
+
+[14:51:31.818] |I| [export_sceClibPrintf]: [NG][INFO] [SHADER] compile ok=1 fail=0 src=1 preprocessed=1 last=0.0ms total=0.0ms
+
+[14:51:31.820] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/CF/CF9CF8452057541C.gxp
+[14:51:31.820] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/39/394689EB564BA525.gxp
+[14:51:31.822] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/CF/CF9CF8452057541C.gxp
+[14:51:31.822] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/F7/F73D9A418D2EC690.gxp
+[14:51:31.823] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/CF/CF9CF8452057541C.gxp
+[14:51:31.823] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/EA/EA1BDBF7A1783E3D.gxp
+[14:51:31.823] |I| [export_sceClibPrintf]: [NG][INFO] [SHADER] compile ok=8 fail=0 src=8 preprocessed=8 last=0.0ms total=0.0ms
+
+[14:51:31.823] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/17/1714EA4B596F61B6.gxp
+[14:51:31.823] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/19/19CBCB0842302060.gxp
+[14:51:31.824] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/B7/B76D099E9161062C.gxp
+[14:51:31.824] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/74/747A478A41CCC87C.gxp
+[14:51:31.824] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/1D/1DFF09A0BDC39E1D.gxp
+[14:51:31.824] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/21/21E63C597B05B6E1.gxp
+[14:51:31.825] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/CF/CF9CF8452057541C.gxp
+[14:51:31.825] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/A3/A31B71A56BEE39B3.gxp
+[14:51:31.825] |I| [export_sceClibPrintf]: [NG][INFO] [SHADER] compile ok=16 fail=0 src=16 preprocessed=16 last=0.0ms total=0.0ms
+
+[14:51:31.825] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/23/2356C0715193D692.gxp
+[14:51:31.825] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/24/247E7C398F02013E.gxp
+[14:51:31.826] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/69/69B07CC6D4FB9CFB.gxp
+[14:51:31.826] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/BC/BCD3D4C75662D0EB.gxp
+[14:51:31.827] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxBitmap") -> 0x811e8bf8
+
+[14:51:31.828] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] createTextBitmap("00.0", font="Arial", sz=24, align=0x13, 0x0)
+
+[14:51:31.828] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/font.ttf
+[14:51:31.829] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] Loaded TTF font ux0:data/nevergone/font.ttf (569208 bytes, ascent=1069 descent=-293 lineGap=0)
+
+[14:51:31.834] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] createTextBitmap -> void (nativeInitBitmapDC)
+
+[14:51:31.836] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] createTextBitmap("0.000", font="Arial", sz=24, align=0x13, 0x0)
+
+[14:51:31.836] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] createTextBitmap("000", font="Arial", sz=24, align=0x13, 0x0)
+
+[14:51:32.010] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] createTextBitmap("00.0", font="Arial", sz=24, align=0x13, 0x0)
+
+[14:51:32.011] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] createTextBitmap("0.000", font="Arial", sz=24, align=0x13, 0x0)
+
+[14:51:32.011] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] createTextBitmap("000", font="Arial", sz=24, align=0x13, 0x0)
+
+[14:51:32.011] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxHelper") -> 0x811e8c98
+
+[14:51:32.012] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] getCocos2dxWritablePath -> "/nevergone"
+
+[14:51:32.013] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] FindClass("org/cocos2dx/lib/Cocos2dxRenderer") -> 0x811e8d38
+
+[14:51:32.013] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] setAnimationInterval -> stored target_frame_us
+
+[14:51:32.015] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Cocos2dxRenderer_nativeInit returned (AppDelegate & StartLua.lua initialized)!
+
+[14:51:32.015] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] after_nativeInit         lpddr=103 MB, cdram=32 MB, phycont=10 MB
+
+[14:51:32.015] |I| [export_sceClibPrintf]: [NG][INFO] [OBB-STATS] stage=after_nativeInit entries=8644 asset_hits=0 asset_misses=0 cache_hits=406400 cache_misses=7 hit_rate=100.0% direct_reads=0 read=0.83MB
+
+[14:51:32.016] |I| [export_sceClibPrintf]: [NG][INFO] [INPUT] Initialized (touch_panel=1919x1087, begin=0x833469cd move=0x83346a0d end=0x833469ed key=0x83346b1d)
+
+[14:51:32.016] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT] Main thread SceUID=0x40000015; entering nativeRender loop (SELECT+START to exit)
+
+[14:51:32.019] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=1
+
+[14:51:32.019] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] frame_1                  lpddr=103 MB, cdram=32 MB, phycont=10 MB
+
+[14:51:32.019] |I| [export_sceClibPrintf]: [NG][INFO] [BOOT-STAGE] Loading overlay ended at frame=1 (first_game_frame)
+
+[14:51:32.019] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=2
+
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[14:51:32.024] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=3
+
+[14:51:32.049] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=4
+
+[14:51:32.061] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=5
+
+[14:51:32.167] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] frame_10                 lpddr=103 MB, cdram=32 MB, phycont=10 MB
+
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[14:51:32.380] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] getDeviceModel -> "PSVita"
+
+[14:51:32.381] |I| [export_sceClibPrintf]: [NG][AND-D] [Device Model] SimpleAudioEngine() - deviceModel = PSVita
+
+[14:51:32.477] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] playEffect("/nevergone/assets/sound/Load/Logo_finVer.mp3", loop=0) -> id=1 (236160 frames, 2 ch @ 44100 Hz)
+
+[14:51:32.477] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] playEffect -> streamId
+
+[14:51:32.483] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=2 bgm_samples=0 sfx_samples=4096 peak=2 rms=0.2 voices=1 bgm=0
+
+[14:51:33.042] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] frame_60                 lpddr=103 MB, cdram=32 MB, phycont=10 MB
+
+Unhandled EXC_BAD_ACCESS at pc 0x0000018e7d93f0
+[14:51:33.545] |W| [io_error_impl]: create_dir (_sceIoMkdir) returned 0x80010011
+[14:51:33.545] |W| [export_sceIoOpen]: Skipped 2 duplicate messages..
+[14:51:33.545] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/cap/logo.ppm
+[14:51:33.563] |I| [export_sceClibPrintf]: [NG][INFO] [CAP] Saved ux0:data/nevergone/cap/logo.ppm (frame=90, nonblack=0/522240, avg_luma=0.0)
+
+[14:51:34.030] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=120 fps=59.2 avg=16.9ms max=118.2ms lpddr=103MB cdram=32MB heap=4MB shdr=18/0 glerr=0
+
+[14:51:34.043] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=120
+
+[14:51:34.043] |I| [export_sceClibPrintf]: [NG][INFO] [OBB-STATS] stage=frame_120 entries=8644 asset_hits=13 asset_misses=0 cache_hits=406419 cache_misses=13 hit_rate=100.0% direct_reads=0 read=1.43MB
+
+[14:51:34.403] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=86 bgm_samples=0 sfx_samples=176128 peak=32028 rms=6232.4 voices=1 bgm=0
+
+[14:51:36.030] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=240 fps=60.0 avg=16.7ms max=24.4ms lpddr=103MB cdram=32MB heap=4MB shdr=18/0 glerr=0
+
+[14:51:36.043] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=240
+
+[14:51:36.403] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=172 bgm_samples=0 sfx_samples=352256 peak=31943 rms=3680.2 voices=1 bgm=0
+
+[14:51:37.048] |I| [export_sceClibPrintf]: [NG][INFO] [MEM] frame_300                lpddr=103 MB, cdram=32 MB, phycont=10 MB
+
+[14:51:37.679] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Rec_SDK/record_btn1_a.png
+
+[14:51:37.691] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Rec_SDK/record_btn1_b.png
+
+[14:51:37.694] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] getCurrentLanguage -> en
+
+[14:51:37.874] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] getBoolForKey -> JNI_FALSE
+
+Unhandled EXC_BAD_ACCESS at pc 0x0000018e7d93b8
+Unhandled EXC_BAD_ACCESS at pc 0x0000018e7d93b8
+Unhandled EXC_BAD_ACCESS at pc 0x0000018e7d93b8
+Unhandled EXC_BAD_ACCESS at pc 0x0000018e7d93b8
+[14:51:38.044] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] playBackgroundMusic("/nevergone/assets/sound/SingleLogin_Bgm.mp3", loop=1)
+
+[14:51:38.047] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] BGM MP3 ready: "/nevergone/assets/sound/SingleLogin_Bgm.mp3" (44100 Hz, 2 ch, 1727747 B)
+
+[14:51:38.047] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] playBackgroundMusic -> void
+
+[14:51:38.049] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] getBoolForKey("main.9.com.hippiegame.nevergone.obb") -> JNI_TRUE (direct-OBB active, skip unpack)
+
+[14:51:38.050] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] createTextBitmap("loading...", font="Arial", sz=35, align=0x13, 0x0)
+
+[14:51:38.061] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/Script/Game/StartLua.lua
+
+[14:51:38.063] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=339 fps=48.7 avg=20.5ms max=398.1ms lpddr=103MB cdram=32MB heap=7MB shdr=18/0 glerr=0
+
+[14:51:38.390] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=360
+
+[14:51:38.390] |I| [export_sceClibPrintf]: [NG][INFO] [OBB-STATS] stage=frame_360 entries=8644 asset_hits=20 asset_misses=0 cache_hits=406579 cache_misses=19 hit_rate=100.0% direct_reads=2 read=5.70MB
+
+[14:51:38.603] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=258 bgm_samples=55296 sfx_samples=472320 peak=8409 rms=1147.4 voices=0 bgm=1
+
+[14:51:40.065] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=461 fps=60.9 avg=16.4ms max=37.8ms lpddr=103MB cdram=32MB heap=7MB shdr=18/0 glerr=0
+
+[14:51:40.394] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=480
+
+[14:51:40.598] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=344 bgm_samples=231424 sfx_samples=472320 peak=8682 rms=2700.7 voices=0 bgm=1
+
+[14:51:42.066] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=581 fps=60.0 avg=16.7ms max=24.7ms lpddr=103MB cdram=32MB heap=7MB shdr=18/0 glerr=0
+
+[14:51:42.392] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=600
+
+[14:51:42.392] |I| [export_sceClibPrintf]: [NG][INFO] [OBB-STATS] stage=frame_600 entries=8644 asset_hits=20 asset_misses=0 cache_hits=406580 cache_misses=20 hit_rate=100.0% direct_reads=2 read=5.75MB
+
+[14:51:42.594] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=430 bgm_samples=407552 sfx_samples=472320 peak=9699 rms=2746.9 voices=0 bgm=1
+
+[14:51:43.684] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] setBoolForKey -> void
+
+[14:51:43.685] |I| [export_sceClibPrintf]: [NG][INFO] [BITMAP] createTextBitmap("Tap to start", font="Arial", sz=35, align=0x13, 0x0)
+
+Unhandled EXC_BAD_ACCESS at pc 0x0000010514af24
+[14:51:44.075] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=702 fps=60.2 avg=16.6ms max=29.9ms lpddr=103MB cdram=32MB heap=7MB shdr=18/0 glerr=0
+
+[14:51:44.376] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] playEffect("gamescene_ui/SingleLogin_UI/L_thunder08-r.mp3", loop=0) -> id=2 (501682 frames, 2 ch @ 44100 Hz)
+
+[14:51:44.474] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=720
+
+[14:51:44.596] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=516 bgm_samples=583680 sfx_samples=492800 peak=30448 rms=3499.1 voices=1 bgm=1
+
+Unhandled EXC_BAD_ACCESS at pc 0x0000018e7d93f0
+[14:51:44.811] |W| [io_error_impl]: create_dir (_sceIoMkdir) returned 0x80010011
+[14:51:44.811] |W| [export_sceIoOpen]: Skipped 2 duplicate messages..
+[14:51:44.811] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/cap/title.ppm
+[14:51:44.826] |I| [export_sceClibPrintf]: [NG][INFO] [CAP] Saved ux0:data/nevergone/cap/title.ppm (frame=740, nonblack=0/522240, avg_luma=0.0)
+
+[14:51:45.142] |I| [export_sceClibPrintf]: [NG][INFO] [REPLAY] touch (480.0, 350.0) active frames [760..770]
+
+[14:51:45.146] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!onTap is android
+
+[14:51:45.146] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] ~~~~~~~begin auto login
+
+[14:51:45.147] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Chrysanthemum.png
+
+[14:51:45.151] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!!login type = -1, openid = 
+
+[14:51:45.152] |I| [export_sceClibPrintf]: Skipped 1 duplicate messages..
+[14:51:45.152] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!!login m_strSaveFileName = DMG_Guest
+
+[14:51:45.170] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/EndlessMooe_ui/PropertyAdd.csv
+
+[14:51:45.171] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PhysicalPower/PhysicalPower_SJ.csv
+
+[14:51:45.172] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Mercenary_ui/MercenarySkill.csv
+
+[14:51:45.173] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/DailyAttendance_UI/ExtremityJop.csv
+
+[14:51:45.194] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Mission_UI/dropMission.csv
+
+[14:51:45.195] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/CommodityConfig/Fukubukuro/FukubukuroDeploy.csv
+
+[14:51:45.196] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/CommodityConfig/Fukubukuro/SWeapons_atlas.csv
+
+[14:51:45.197] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/CommodityConfig/Fukubukuro/SWeapons_Drop.csv
+
+[14:51:45.199] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/PayConfig/GemList_4_Android.csv
+
+[14:51:45.200] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Store_UI/PayConfig/GoldList_4.csv
+
+[14:51:45.200] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SinglePhysicalPower/SinglePhysicalAttribute.csv
+
+[14:51:45.202] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!OnLogin enter select hero
+
+[14:51:45.202] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!OnSelectCharacter is jailBreak
+
+[14:51:45.203] |I| [export_sceClibPrintf]: [NG][INFO] [JNI] getCocos2dxUUID -> uuid
+
+[14:51:45.208] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/ArmbandCSV/Armband.csv
+
+[14:51:45.212] |I| [stat_file]: Skipped 1 duplicate messages..
+[14:51:45.212] |E| [stat_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/nevergone/save/DMG_01.sData (target path: ux0:/data/nevergone/save/DMG_01.sData)
+[14:51:45.212] |W| [io_error_impl]: stat_file (_sceIoGetstat) returned 0x80010002
+[14:51:45.212] |I| [export_sceIoOpen]: Opening file: ux0:/data/nevergone/save/DMG_01.sData
+[14:51:45.212] |E| [open_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/nevergone/save/DMG_01.sData (target path: ux0:/data/nevergone/save/DMG_01.sData)
+[14:51:45.212] |W| [io_error_impl]: open_file (sceIoOpen) returned 0x80010002
+[14:51:45.212] |E| [stat_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/nevergone/save/DMG_02.sData (target path: ux0:/data/nevergone/save/DMG_02.sData)
+[14:51:45.212] |W| [io_error_impl]: stat_file (_sceIoGetstat) returned 0x80010002
+[14:51:45.212] |I| [export_sceIoOpen]: Opening file: ux0:/data/nevergone/save/DMG_02.sData
+[14:51:45.212] |E| [open_file]: Missing file at /Users/<redacted>/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/nevergone/save/DMG_02.sData (target path: ux0:/data/nevergone/save/DMG_02.sData)
+[14:51:45.212] |W| [io_error_impl]: open_file (sceIoOpen) returned 0x80010002
+[14:51:45.213] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleLogin_default.plist
+
+[14:51:45.222] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] playBackgroundMusic("/nevergone/assets/sound/SingleSelectHero_bj.mp3", loop=1)
+
+[14:51:45.223] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] BGM MP3 ready: "/nevergone/assets/sound/SingleSelectHero_bj.mp3" (24000 Hz, 2 ch, 1485216 B)
+
+[14:51:45.226] |I| [export_sceClibPrintf]: [NG][INFO] [STDERR] libpng warning: iCCP: known incorrect sRGB profile
+
+[14:51:45.231] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init 
+
+[14:51:45.231] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init step1
+
+[14:51:45.231] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/Singleselechero.plist
+
+[14:51:45.238] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/Singleselechero.png
+
+[14:51:45.359] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init step2
+
+[14:51:45.359] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+
+[14:51:45.359] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+
+[14:51:45.359] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_a.actData
+
+[14:51:45.361] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.361] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_a.actData
+
+[14:51:45.361] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+
+[14:51:45.361] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+
+[14:51:45.362] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/T_E01_default.plist
+
+[14:51:45.384] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/T_E01_default.png
+
+[14:51:45.414] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/44/446A9808F2F79D14.gxp
+[14:51:45.414] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/74/74905996CC064A83.gxp
+[14:51:45.415] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+
+[14:51:45.415] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+
+[14:51:45.415] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+
+[14:51:45.415] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+
+[14:51:45.418] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_e01_default.plist
+
+[14:51:45.429] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_e01_default.png
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_b.actData
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_b.actData
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+
+[14:51:45.453] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+
+[14:51:45.454] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/44/446A9808F2F79D14.gxp
+[14:51:45.454] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/74/74905996CC064A83.gxp
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+
+[14:51:45.454] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_c.actData
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_c.actData
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][INFO] [SHADER] compile ok=24 fail=0 src=24 preprocessed=24 last=0.0ms total=0.0ms
+
+[14:51:45.455] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/44/446A9808F2F79D14.gxp
+[14:51:45.455] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/74/74905996CC064A83.gxp
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+
+[14:51:45.455] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_b.actData
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_b.actData
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+
+[14:51:45.456] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+
+[14:51:45.456] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/44/446A9808F2F79D14.gxp
+[14:51:45.456] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/74/74905996CC064A83.gxp
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_c.actData
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_c.actData
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+
+[14:51:45.457] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+
+[14:51:45.458] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/44/446A9808F2F79D14.gxp
+[14:51:45.458] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/74/74905996CC064A83.gxp
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_a.actData
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_a.actData
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+
+[14:51:45.458] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+
+[14:51:45.459] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/44/446A9808F2F79D14.gxp
+[14:51:45.459] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/74/74905996CC064A83.gxp
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init create data
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/actions/Se04_bron01_b.actData
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init file = SingleLogin_UI/actions/Se04_bron01_b.actData
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub-2
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub -1
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 0 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 1 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 2 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 3 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 4 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 5 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 6 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 7 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 8 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 9 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 10 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 start
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-3 sub 11 end
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-2
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step-1
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step0
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init setDefaultAlphaPixelFormat ok
+
+[14:51:45.459] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step1
+
+[14:51:45.460] |I| [export_sceClibPrintf]: [NG][INFO] [SHADER] compile ok=32 fail=0 src=32 preprocessed=32 last=0.0ms total=0.0ms
+
+[14:51:45.460] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/v/44/446A9808F2F79D14.gxp
+[14:51:45.460] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/shader_cache/v5/f/74/74905996CC064A83.gxp
+[14:51:45.460] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step2
+
+[14:51:45.460] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step3
+
+[14:51:45.460] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step4
+
+[14:51:45.460] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init step5
+
+[14:51:45.460] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!MeActionsSystem init end
+
+[14:51:45.460] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init step3
+
+[14:51:45.464] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/SmallSpiderWebPNG.plist
+
+[14:51:45.474] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/SmallSpiderWebPNG.png
+
+[14:51:45.513] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/SingleLogin_UI/SingleSelectHero/xrzhezhao01.png
+
+[14:51:45.550] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] playEffect("gamescene_ui/SingleLogin_UI/SingleSelectHero/audio/StoneMoving.mp3", loop=0) -> id=3 (97373 frames, 2 ch @ 44100 Hz)
+
+[14:51:45.551] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init step4
+
+[14:51:45.551] |I| [export_sceClibPrintf]: [NG][INFO] [STDERR] libpng warning: iCCP: known incorrect sRGB profile
+
+[14:51:45.564] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_frame.png
+
+[14:51:45.565] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/PlayerBar_Exp1.png
+
+[14:51:45.566] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/PlayerBar_Exp2.png
+
+[14:51:45.567] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = PLAYER_UI/player_00_Head_icon01.png
+
+[14:51:45.569] |I| [export_sceClibPrintf]: Skipped 1 duplicate messages..
+[14:51:45.569] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_frame2.png
+
+[14:51:45.569] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_blood_bar.png
+
+[14:51:45.570] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/BossBlood_UI/End01.png
+
+[14:51:45.571] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_energy_bar.png
+
+[14:51:45.571] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/BossBlood_UI/End02.png
+
+[14:51:45.571] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/stamina_guide.png
+
+[14:51:45.572] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_w_power_01.png
+
+[14:51:45.572] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_super_bar.png
+
+[14:51:45.573] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/PLAYER_UI/ui_player_super_bar2.png
+
+Unhandled EXC_BAD_ACCESS at pc 0x0000010514aaa4
+[14:51:45.574] |C| [handle_access_violation]: Unhandled write protected region was valid. Address=0x606A5018
+[14:51:45.575] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/ach_icon.png
+
+[14:51:45.575] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/ach_icon_s.png
+
+[14:51:45.575] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/skills_icon.png
+
+[14:51:45.576] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/skills_icon_s.png
+
+[14:51:45.576] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/seting_b.png
+
+[14:51:45.577] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/seting_b_s.png
+
+[14:51:45.577] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/LogOut_icon.png
+
+[14:51:45.578] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/LogOut_icon_s.png
+
+[14:51:45.578] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/arrow_pic_a.png
+
+[14:51:45.578] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/arrow_pic_b.png
+
+[14:51:45.579] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/btn_unfold_a.png
+
+[14:51:45.579] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/btn_unfold_b.png
+
+[14:51:45.579] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] --------android open file ! path = assets/gamescene_ui/Settings_UI/RecycleUI/fction_bg.png
+
+[14:51:45.582] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] !!!!!!SingleSelectHero init end
+
+[14:51:45.582] |I| [export_sceClibPrintf]: [NG][AND-D] [cocos2d-x debug info] ~~~~~~~end auto login
+
+[14:51:46.081] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=793 fps=45.4 avg=22.0ms max=455.5ms lpddr=103MB cdram=32MB heap=11MB shdr=32/0 glerr=0
+
+[14:51:46.593] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=602 bgm_samples=759808 sfx_samples=761088 peak=32768 rms=9205.4 voices=2 bgm=1
+
+[14:51:46.874] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=840
+
+[14:51:47.013] |I| [save_pipeline_cache]: Saving pipeline cache...
+[14:51:47.014] |I| [save_pipeline_cache]: Pipeline cache saved
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.
+[14:51:48.091] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=914 fps=60.2 avg=16.6ms max=28.4ms lpddr=103MB cdram=32MB heap=11MB shdr=32/0 glerr=0
+
+[14:51:48.588] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO-STATS] grains=688 bgm_samples=935936 sfx_samples=1039802 peak=32768 rms=6425.1 voices=1 bgm=1
+
+[14:51:48.879] |I| [export_sceClibPrintf]: [NG][INFO] [LOOP] frame=960
+
+Unhandled EXC_BAD_ACCESS at pc 0x0000018e7d941c
+[14:51:49.544] |W| [io_error_impl]: create_dir (_sceIoMkdir) returned 0x80010011
+[14:51:49.544] |W| [export_sceIoOpen]: Skipped 2 duplicate messages..
+[14:51:49.544] |I| [export_sceIoOpen]: Opening file: ux0:data/nevergone/cap/select_hero.ppm
+[14:51:49.556] |I| [export_sceClibPrintf]: [NG][INFO] [CAP] Saved ux0:data/nevergone/cap/select_hero.ppm (frame=1000, nonblack=0/522240, avg_luma=0.0)
+
+[14:51:50.059] |I| [export_sceClibPrintf]: [NG][INFO] [AUDIO] playEffect("gamescene_ui/SingleLogin_UI/SingleSelectHero/audio/OpenTheDoor.mp3", loop=0) -> id=4 (178870 frames, 2 ch @ 44100 Hz)
+
+[14:51:50.111] |I| [export_sceClibPrintf]: [NG][INFO] [PERF] swap=1034 fps=59.4 avg=16.8ms max=69.7ms lpddr=103MB cdram=32MB heap=12MB shdr=32/0 glerr=0
+
+[14:51:50.218] |I| [export_sceClibPrintf]: [NG][INFO] [REPLAY] Reached quit frame=1040, exiting cleanly
+
+[14:51:50.230] |I| [run]: Shutting down game
+[14:51:50.230] |I| [run]: The app exited with code 0
+[14:51:50.230] |D| [set_phase]: App session phase: Running -> Stopping
+[14:51:50.276] |I| [save_pipeline_cache]: Saving pipeline cache...
+[14:51:50.276] |I| [save_pipeline_cache]: Pipeline cache saved
+[14:51:50.277] |I| [set_async_compilation]: Asynchronous pipeline compilation is now disabled
+[mvk-info] Destroyed VkDevice on GPU Apple M5 with 16 Vulkan extensions enabled.
+[mvk-info] Destroyed VkPhysicalDevice for GPU Apple M5 with 9 MB of GPU memory still allocated.
+[mvk-info] Destroying VkInstance for Vulkan version 1.0.334 with 6 Vulkan extensions enabled.
+[14:51:50.289] |I| [export_library_init_taihen]: taiHEN: HLE module initialized
+[14:51:50.289] |D| [set_phase]: App session phase: Stopping -> Idle
+[14:51:50.289] |D| [reset_session_audio]: Resetting audio backend 'SDL' after SDL session shutdown

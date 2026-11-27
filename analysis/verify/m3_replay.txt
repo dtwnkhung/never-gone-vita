@@ -1,0 +1,7 @@
+# M3 Verification Replay Script for Never Gone (NVGN00001)
+# Captures logo (SFX), TapToStart title (BGM+thunder SFX), and SingleSelectHero after tap
+cap B+90 logo
+cap B+740 title
+touch B+760 B+770 480 350
+cap B+1000 select_hero
+quit B+1040

@@ -49,6 +49,7 @@ typedef struct __attribute__((packed)) {
  * MUST be called before guest ctors and nativeInit! */
 int  bionic_io_init(const char *obb_path);
 void bionic_io_shutdown(void);
+void bionic_io_log_obb_stats(const char *tag);
 
 /* Path remapping: /nevergone/<save> -> ux0:data/nevergone/save/<save>, /proc/<entry> -> synthetic */
 void bionic_io_remap_path(const char *in, char *out, size_t out_sz);

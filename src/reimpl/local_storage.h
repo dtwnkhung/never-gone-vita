@@ -7,6 +7,10 @@
 extern "C" {
 #endif
 
+#define NG_KV_MAX_ENTRIES 512
+#define NG_KV_KEY_MAX     128
+#define NG_KV_VAL_MAX     2048
+
 /* Persistent KV store for Cocos2dxLocalStorage (localstorage.kv) */
 int  local_storage_init(const char *db_name, const char *table_name);
 void local_storage_destroy(void);

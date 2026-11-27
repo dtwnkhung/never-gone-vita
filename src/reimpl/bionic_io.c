@@ -50,6 +50,8 @@
 #define BIONIC_O_DIRECTORY  00200000
 
 #define MAP_FAILED_PTR      ((void *)-1)
+#define BIONIC_MAP_FIXED    0x10
+#define BIONIC_MAP_ANON     0x20
 
 /* 32 x 64 KB = 2 MiB LRU block cache + 256 KB sequential prefetch (M0 budget §4.2) */
 #define OBB_CACHE_SLOTS     32
@@ -116,6 +118,8 @@ typedef struct {
 
     uint64_t     cache_hits;
     uint64_t     cache_misses;
+    uint64_t     direct_reads;
+    uint64_t     bytes_read;
     uint64_t     asset_hits;
     uint64_t     asset_misses;
 } ObbState;
@@ -360,6 +364,10 @@ static ssize_t obb_read_at_locked(int64_t off, uint8_t *dst, size_t count) {
     /* Large single reads bypass the 64 KB block cache to avoid thrashing */
     if (!g_obb.slab || count >= OBB_DIRECT_THRESH) {
         int rd = obb_phys_read_locked(off, dst, count);
+        if (rd > 0) {
+            g_obb.direct_reads++;
+            g_obb.bytes_read += (uint64_t)rd;
+        }
         return (rd < 0) ? -1 : (ssize_t)rd;
     }
 
@@ -385,6 +393,7 @@ static ssize_t obb_read_at_locked(int64_t off, uint8_t *dst, size_t count) {
         sceClibMemcpy(dst + done, g_obb.slots[slot].data + in_blk, take);
         done += take;
     }
+    g_obb.bytes_read += (uint64_t)done;
     return (ssize_t)done;
 }
 
@@ -714,14 +723,27 @@ int bionic_io_init(const char *obb_path) {
     return rc;
 }
 
-void bionic_io_shutdown(void) {
+void bionic_io_log_obb_stats(const char *tag) {
     if (!g_obb.mtx_init) return;
     sceKernelLockLwMutex(&g_obb.mtx, 1, NULL);
     if (g_obb.mounted) {
-        LOGI("[OBB] Shutdown stats: asset_hits=%llu asset_misses=%llu cache_hits=%llu cache_misses=%llu",
+        uint64_t total_blk = g_obb.cache_hits + g_obb.cache_misses;
+        double hit_pct = total_blk ? (100.0 * (double)g_obb.cache_hits / (double)total_blk) : 0.0;
+        LOGI("[OBB-STATS] stage=%s entries=%u asset_hits=%llu asset_misses=%llu cache_hits=%llu cache_misses=%llu hit_rate=%.1f%% direct_reads=%llu read=%.2fMB",
+             tag ? tag : "snap",
+             (unsigned)g_obb.entry_cnt,
              (unsigned long long)g_obb.asset_hits, (unsigned long long)g_obb.asset_misses,
-             (unsigned long long)g_obb.cache_hits, (unsigned long long)g_obb.cache_misses);
+             (unsigned long long)g_obb.cache_hits, (unsigned long long)g_obb.cache_misses,
+             hit_pct, (unsigned long long)g_obb.direct_reads,
+             (double)g_obb.bytes_read / (1024.0 * 1024.0));
     }
+    sceKernelUnlockLwMutex(&g_obb.mtx, 1);
+}
+
+void bionic_io_shutdown(void) {
+    if (!g_obb.mtx_init) return;
+    bionic_io_log_obb_stats("shutdown");
+    sceKernelLockLwMutex(&g_obb.mtx, 1, NULL);
     if (g_obb.fd >= 0) {
         sceIoClose(g_obb.fd);
         g_obb.fd = -1;
@@ -1790,9 +1812,64 @@ static void mmap_lock(void) {
 }
 static void mmap_unlock(void) { sceKernelUnlockLwMutex(&g_mmap_mtx, 1); }
 
+static void mmap_populate_region(void *mem, size_t length, int flags, int fd, off_t offset, int zero_if_anon) {
+    if (!(flags & BIONIC_MAP_ANON) && fd >= 0) {
+        int64_t cur = bionic_lseek64(fd, 0, SEEK_CUR);
+        if (bionic_lseek64(fd, (int64_t)(uint32_t)offset, SEEK_SET) >= 0) {
+            size_t total = 0;
+            while (total < length) {
+                ssize_t r = bionic_read(fd, (uint8_t *)mem + total, length - total);
+                if (r <= 0) break;
+                total += (size_t)r;
+            }
+            if (total < length) sceClibMemset((uint8_t *)mem + total, 0, length - total);
+        } else {
+            sceClibMemset(mem, 0, length);
+        }
+        if (cur >= 0) bionic_lseek64(fd, cur, SEEK_SET);
+    } else if (zero_if_anon) {
+        sceClibMemset(mem, 0, length);
+    }
+}
+
 void *bionic_mmap(void *addr, size_t length, int prot, int flags, int fd, off_t offset) {
-    (void)addr; (void)prot; (void)flags;
-    if (length == 0) return MAP_FAILED_PTR;
+    (void)prot;
+    if (length == 0) {
+        bionic_errno_set_bionic(22); /* EINVAL */
+        return MAP_FAILED_PTR;
+    }
+
+    if ((flags & BIONIC_MAP_FIXED) != 0) {
+        if (!addr || (((uintptr_t)addr) & 4095u) != 0) {
+            bionic_errno_set_bionic(22); /* EINVAL */
+            return MAP_FAILED_PTR;
+        }
+        /* Support MAP_FIXED in-place within an already-mapped tracked region */
+        int inside = 0;
+        uintptr_t req_start = (uintptr_t)addr;
+        uintptr_t req_end   = req_start + length;
+        if (req_end > req_start) {
+            mmap_lock();
+            for (int i = 0; i < MMAP_TRACK_MAX; i++) {
+                if (!g_mmap_regions[i].base) continue;
+                uintptr_t r_start = (uintptr_t)g_mmap_regions[i].base;
+                uintptr_t r_end   = r_start + g_mmap_regions[i].len;
+                if (req_start >= r_start && req_end <= r_end) {
+                    inside = 1;
+                    break;
+                }
+            }
+            mmap_unlock();
+        }
+        if (!inside) {
+            LOGW("[MMAP] MAP_FIXED at %p (len=%u) outside tracked regions -> EINVAL",
+                 addr, (unsigned)length);
+            bionic_errno_set_bionic(22); /* EINVAL */
+            return MAP_FAILED_PTR;
+        }
+        mmap_populate_region(addr, length, flags, fd, offset, 1);
+        return addr;
+    }
 
     SceUID mb_uid = -1;
     void *mem = memalign(4096, length);
@@ -1811,23 +1888,7 @@ void *bionic_mmap(void *addr, size_t length, int prot, int flags, int fd, off_t 
         return MAP_FAILED_PTR;
     }
 
-    if (fd >= 0) {
-        int64_t cur = bionic_lseek64(fd, 0, SEEK_CUR);
-        if (bionic_lseek64(fd, (int64_t)(uint32_t)offset, SEEK_SET) >= 0) {
-            size_t total = 0;
-            while (total < length) {
-                ssize_t r = bionic_read(fd, (uint8_t *)mem + total, length - total);
-                if (r <= 0) break;
-                total += (size_t)r;
-            }
-            if (total < length) sceClibMemset((uint8_t *)mem + total, 0, length - total);
-        } else {
-            sceClibMemset(mem, 0, length);
-        }
-        if (cur >= 0) bionic_lseek64(fd, cur, SEEK_SET);
-    } else if (mb_uid < 0) {
-        sceClibMemset(mem, 0, length);
-    }
+    mmap_populate_region(mem, length, flags, fd, offset, (mb_uid < 0));
 
     mmap_lock();
     for (int i = 0; i < MMAP_TRACK_MAX; i++) {

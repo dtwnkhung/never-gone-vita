@@ -1,9 +1,8 @@
 # STATUS — Never Gone PS Vita (`NVGN00001`)
 
-- **Mốc hiện tại**: M1 (Boot xanh `StartLua.lua` trên Vita3K `NVGN00001`, đang chờ review độc lập)
+- **Mốc hiện tại**: M2 (`vitaGL` render, GLSL ES 1.00 shaders, `Cocos2dxBitmap` & màn `TapToStart`)
 - **Việc đang làm**:
-  - Build sạch cả `build_vita` (`NG_TEST_HARNESS=OFF`, `0` symbol `test_harness`) và `build_vita_test` (`NG_TEST_HARNESS=ON`); `arm-vita-eabi-gcc-nm` xác nhận giữ `sceUserMainThreadStackSize` (`4 MiB`) và `_newlib_heap_size_user` (`192 MiB`); `make_livearea.py --verify-only` PASS.
-  - Vita3K `NVGN00001` (`--strict-null`, MD5 `eboot.bin` khớp `3a4b5c2af178960f299d9e07fffd17fb`) nạp `libffmpeg.so` + `libcocos2dcpp.so`, patch `66/66` `__kuser_*`, giải quyết `0` symbol thiếu, qua `JNI_OnLoad`, `nativeInit`, `StartLua.lua`, chạy 2520 frame @ 60 FPS với `0 |E| [invalid_access]`.
-  - Gửi commit M1 cho `reviewer` kiểm tra.
-- **Review gần nhất**: `e6f7215` (M0) — **APPROVE**.
+  - Đã hoàn tất & review độc lập M1 (`analysis/reviews/5309794.md` = `APPROVE`), gắn tag `m1-done`.
+  - Bắt đầu M2: hiện thực `Cocos2dxBitmap` (`stb_truetype` + font TTF, RGBA premultiplied `(a,a,a,a)` cho `ror #24`), hoàn chỉnh tiền xử lý GLSL ES 1.00 trong `egl_shim.c`, `vita_overlay`, và chụp kiểm chứng ảnh PNG `TapToStart` / `SingleLogin` trên Vita3K `NVGN00001`.
+- **Review gần nhất**: `5309794` (M1) — **APPROVE** (`analysis/reviews/5309794.md`).
 - **Blocker**: Không có.

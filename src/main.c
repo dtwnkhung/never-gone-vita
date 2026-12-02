@@ -172,6 +172,7 @@ int main(int argc, char *argv[]) {
         LOGE("[BOOT] so_apply_kuser_patches_cocos failed preimage check!");
         goto fail;
     }
+    (void)so_apply_perf_patches_cocos(&g_mod_cocos);
     so_flush_caches(&g_mod_cocos);
 
     vita_overlay_loading_set_stage("RUNNING C++ CONSTRUCTORS...", 50, 1);
@@ -271,6 +272,7 @@ int main(int argc, char *argv[]) {
         egl_shim_swap_buffers();
 
         frame++;
+#ifdef NG_TEST_HARNESS
         if (frame <= 5 || (frame % 120) == 0) {
             LOGI("[LOOP] frame=%u", (unsigned)frame);
         }
@@ -284,6 +286,21 @@ int main(int argc, char *argv[]) {
             snprintf(tag, sizeof(tag), "frame_%u", (unsigned)frame);
             bionic_io_log_obb_stats(tag);
         }
+#else
+        if (frame <= 5 || (frame % 1200) == 0) {
+            LOGI("[LOOP] frame=%u", (unsigned)frame);
+        }
+        if (frame == 1 || frame == 300) {
+            char tag[32];
+            snprintf(tag, sizeof(tag), "frame_%u", (unsigned)frame);
+            log_free_mem(tag);
+        }
+        if (frame > 0 && (frame % 3600) == 0) {
+            char tag[32];
+            snprintf(tag, sizeof(tag), "frame_%u", (unsigned)frame);
+            bionic_io_log_obb_stats(tag);
+        }
+#endif
     }
 
     if (fn_on_pause) {

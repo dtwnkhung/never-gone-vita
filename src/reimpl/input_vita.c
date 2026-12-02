@@ -37,15 +37,15 @@
 #define ANDROID_KEYCODE_BACK 4
 #define ANDROID_KEYCODE_MENU 82
 
-/* Virtual touch IDs (disjoint from physical SceTouch report IDs 0..5) */
-#define VTOUCH_ID_STICK      100
-#define VTOUCH_ID_ATTACK     101
-#define VTOUCH_ID_DEFEND     102
-#define VTOUCH_ID_JUMP       103
-#define VTOUCH_ID_SKILL_A    104
-#define VTOUCH_ID_SKILL_J    105
-#define VTOUCH_ID_ITEM1      106
-#define VTOUCH_ID_ITEM2      107
+/* Virtual touch IDs (disjoint from real-Vita SceTouch report IDs 0..127) */
+#define VTOUCH_ID_STICK      1000
+#define VTOUCH_ID_ATTACK     1001
+#define VTOUCH_ID_DEFEND     1002
+#define VTOUCH_ID_JUMP       1003
+#define VTOUCH_ID_SKILL_A    1004
+#define VTOUCH_ID_SKILL_J    1005
+#define VTOUCH_ID_ITEM1      1006
+#define VTOUCH_ID_ITEM2      1007
 
 /* Reference 960x544 HUD coordinates (scaled proportionally if display size ever differs) */
 #define NG_REF_W             960.0f

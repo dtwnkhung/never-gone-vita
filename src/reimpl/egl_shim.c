@@ -18,6 +18,7 @@
 #include <psp2/ctrl.h>
 #include <psp2/gxm.h>
 #include <psp2/io/stat.h>
+#include <psp2/kernel/cpu.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/sysmem.h>
 
@@ -76,7 +77,9 @@ static uint32_t g_shader_preprocessed = 0;
 static uint32_t g_shader_compile_ok   = 0;
 static uint32_t g_shader_compile_fail = 0;
 static uint64_t g_shader_compile_us   = 0;
+#ifdef NG_TEST_HARNESS
 static uint32_t g_gl_error_count      = 0;
+#endif
 
 /* Track last preprocessed shader source per shader handle for diagnostic dump on error */
 #define NG_SHADER_LOG_SLOTS 128
@@ -118,10 +121,17 @@ static void sample_mem_stats(uint32_t *lpddr_mb, uint32_t *cdram_mb, uint32_t *h
     mi.size = sizeof(mi);
     if (sceKernelGetFreeMemorySize(&mi) >= 0) {
         *lpddr_mb = (uint32_t)(mi.size_user / (1024u * 1024u));
+#ifdef NG_TEST_HARNESS
         *cdram_mb = (uint32_t)(mi.size_cdram / (1024u * 1024u));
+#endif
     }
+#ifdef NG_TEST_HARNESS
     struct mallinfo heap = mallinfo();
     *heap_mb = (uint32_t)((size_t)heap.uordblks / (1024u * 1024u));
+#else
+    *cdram_mb = (uint32_t)(vglMemFree(VGL_MEM_VRAM) / (1024u * 1024u));
+    *heap_mb  = (uint32_t)(vglMemFree(VGL_MEM_RAM) / (1024u * 1024u));
+#endif
 }
 
 void egl_shim_ensure_vgl_init(void) {
@@ -140,20 +150,22 @@ void egl_shim_ensure_vgl_init(void) {
     sceIoMkdir("ux0:data/nevergone", 0777);
     sceIoMkdir(DATA_PATH "shader_cache", 0777);
 
-    /* M0 Budget (§4.2/§4.3): legacy=1MB, ram=36MB, cdram=80MB, phycont=16MB, circular=8MB */
-    LOGI("[EGL] Initializing vitaGL (%dx%d, legacy=1MB, ram=36MB, cdram=80MB, phycont=16MB, circular=8MB)...",
+    /* Multi-scene render targets (4 display, 2 FBO), Core 2 GC thread, expanded 90 MB CDRAM + 12 MB circular pool */
+    LOGI("[EGL] Initializing vitaGL (%dx%d, legacy=1MB, ram=36MB, cdram=90MB, phycont=16MB, circular=12MB, rt_scenes=4/2)...",
          NG_DISPLAY_W, NG_DISPLAY_H);
 
+    vglSetupRenderTargetScenesNum(4, 2);
+    vglSetupGarbageCollector(0x10000100, SCE_KERNEL_CPU_MASK_USER_2);
     vglSetSemanticBindingMode(VGL_MODE_POSTPONED);
     vglUseExtraMem(GL_TRUE);
     vglSetShaderCachePath(DATA_PATH "shader_cache");
-    vglSetCircularPoolSize(8 * 1024 * 1024);
+    vglSetCircularPoolSize(12 * 1024 * 1024);
 
     GLboolean res_fallback = vglInitWithCustomSizes(
         0x100000,               /* 1 MB legacy pool */
         NG_DISPLAY_W, NG_DISPLAY_H,
         36 * 1024 * 1024,       /* 36 MB LPDDR2 GPU pool */
-        80 * 1024 * 1024,       /* 80 MB CDRAM VRAM pool */
+        90 * 1024 * 1024,       /* 90 MB CDRAM VRAM pool */
         16 * 1024 * 1024,       /* 16 MB phycont pool */
         0,                      /* 0 MB common dialog pool */
         SCE_GXM_MULTISAMPLE_NONE
@@ -205,6 +217,7 @@ void egl_shim_swap_buffers(void) {
     }
     g_hud_combo_held = hud_combo;
 
+#ifdef NG_TEST_HARNESS
     /* Check for any stray GL errors at frame boundary (must stay 0!) */
     GLenum gl_err = glGetError();
     if (gl_err != GL_NO_ERROR) {
@@ -214,6 +227,7 @@ void egl_shim_swap_buffers(void) {
                  (unsigned)gl_err, (unsigned)swap_idx, (unsigned)g_gl_error_count);
         }
     }
+#endif
 
     if (swap_idx == 1) {
         g_fps_win_start_us = now;
@@ -242,11 +256,18 @@ void egl_shim_swap_buffers(void) {
             g_last_cdram_mb = cdram_mb;
             g_last_heap_mb  = heap_mb;
 
+#ifdef NG_TEST_HARNESS
             LOGI("[PERF] swap=%u fps=%.1f avg=%.1fms max=%.1fms lpddr=%uMB cdram=%uMB heap=%uMB shdr=%u/%u glerr=%u",
                  (unsigned)swap_idx, fps, avg_ms, max_ms,
                  (unsigned)lpddr_mb, (unsigned)cdram_mb, (unsigned)heap_mb,
                  (unsigned)g_shader_compile_ok, (unsigned)g_shader_compile_fail,
                  (unsigned)g_gl_error_count);
+#else
+            LOGI("[PERF] swap=%u fps=%.1f avg=%.1fms max=%.1fms lpddr=%uMB vram_free=%uMB gram_free=%uMB shdr=%u/%u",
+                 (unsigned)swap_idx, fps, avg_ms, max_ms,
+                 (unsigned)lpddr_mb, (unsigned)cdram_mb, (unsigned)heap_mb,
+                 (unsigned)g_shader_compile_ok, (unsigned)g_shader_compile_fail);
+#endif
 
             g_fps_win_start_us = now;
             g_fps_win_swap = swap_idx;
@@ -679,6 +700,107 @@ static char *ng_preprocess_glsl(const char *raw, int *out_modified) {
         s = t;
     }
 
+    /* Pass 6: SGX543 fragment shader performance rewrites (bilinear tap reduction & branch deduplication) */
+    if (strstr(s, "uniform vec2 pix_size;") != NULL && strstr(s, "4.0 * pix_size") != NULL) {
+        static const char *k_fast_efx_blur_main =
+            "void main(void)\n"
+            "{\n"
+            "    vec4 sum = texture2D(u_texture, v_texCoord) * 0.16;\n"
+            "    vec2 o1 = pix_size * 1.4444444;\n"
+            "    vec2 o2 = pix_size * 3.3571429;\n"
+            "    sum += (texture2D(u_texture, v_texCoord - o1) + texture2D(u_texture, v_texCoord + o1)) * 0.27;\n"
+            "    sum += (texture2D(u_texture, v_texCoord - o2) + texture2D(u_texture, v_texCoord + o2)) * 0.14;\n"
+            "    gl_FragColor = sum;\n"
+            "}";
+        t = glsl_replace_func_def(s, "void main(void)", k_fast_efx_blur_main);
+        free(s);
+        s = t;
+    } else if (strstr(s, "g_glowColorIdx") != NULL && strstr(s, "g_fGlowGene") != NULL) {
+        static const char *k_fast_glow_main =
+            "void main()\n"
+            "{\n"
+            "    vec4 vec4OrgColor = texture2D(u_texture, v_texCoord);\n"
+            "    if (g_glowColorIdx <= 0 || g_glowColorIdx > 8) {\n"
+            "        gl_FragColor = vec4OrgColor;\n"
+            "        return;\n"
+            "    }\n"
+            "    vec4 vec4Color = vec4OrgColor;\n"
+            "    vec4Color += (texture2D(u_texture, v_texCoord + vec2(0.0, 0.00058497)) + texture2D(u_texture, v_texCoord - vec2(0.0, 0.00058497))) * 1.73;\n"
+            "    vec4Color += (texture2D(u_texture, v_texCoord + vec2(0.0, 0.00138462)) + texture2D(u_texture, v_texCoord - vec2(0.0, 0.00138462))) * 1.30;\n"
+            "    vec4Color += (texture2D(u_texture, v_texCoord + vec2(0.0, 0.00219469)) + texture2D(u_texture, v_texCoord - vec2(0.0, 0.00219469))) * 1.13;\n"
+            "    vec4Color += (texture2D(u_texture, v_texCoord + vec2(0.0, 0.00314545)) + texture2D(u_texture, v_texCoord - vec2(0.0, 0.00314545))) * 1.10;\n"
+            "    vec4Color *= (0.08680556 * g_fGlowGene);\n"
+            "    vec4 tint = vec4(1.0, 1.0, 1.0, 1.0);\n"
+            "    if (g_glowColorIdx == 2) tint = g_yelColor;\n"
+            "    else if (g_glowColorIdx == 3) tint = g_redColor;\n"
+            "    else if (g_glowColorIdx == 4) tint = g_blueColor;\n"
+            "    else if (g_glowColorIdx == 5) tint = g_purpleColor;\n"
+            "    else if (g_glowColorIdx == 6) tint = g_orangeColor;\n"
+            "    else if (g_glowColorIdx == 7) tint = g_greenColor;\n"
+            "    else if (g_glowColorIdx == 8) tint = g_blackColor;\n"
+            "    gl_FragColor = tint * vec4Color + vec4OrgColor;\n"
+            "}";
+        t = glsl_replace_func_def(s, "void main()", k_fast_glow_main);
+        free(s);
+        s = t;
+    } else if (strstr(s, "uniform float SNumber;") != NULL && strstr(s, "vec4 greyColor") != NULL) {
+        static const char *k_fast_grey_main =
+            "void main()\n"
+            "{\n"
+            "    vec4 texColor = texture2D(u_texture, v_texCoord);\n"
+            "    float vv = max(texColor.r, max(texColor.g, texColor.b));\n"
+            "    gl_FragColor = vec4(mix(vec3(vv, vv, vv), texColor.rgb, SNumber), texColor.a);\n"
+            "}";
+        t = glsl_replace_func_def(s, "void main()", k_fast_grey_main);
+        free(s);
+        s = t;
+    } else if (strstr(s, "uniform float fSampleDist;") != NULL && strstr(s, "v_playerPos") != NULL) {
+        static const char *k_fast_radial_blur_main =
+            "void main()\n"
+            "{\n"
+            "    vec2 dir = v_playerPos - v_texCoord;\n"
+            "    float dist = length(dir);\n"
+            "    vec2 stepDir = (dir / max(dist, 0.0001)) * fSampleDist;\n"
+            "    vec4 color = texture2D(u_texture, v_texCoord);\n"
+            "    vec4 sum = color;\n"
+            "    sum += (texture2D(u_texture, v_texCoord + stepDir * 0.02) + texture2D(u_texture, v_texCoord - stepDir * 0.02)) * 2.0;\n"
+            "    sum += (texture2D(u_texture, v_texCoord + stepDir * 0.05) + texture2D(u_texture, v_texCoord - stepDir * 0.05)) * 2.0;\n"
+            "    sum *= 0.11111111;\n"
+            "    float blendT = clamp(dist * fSampleStrength, 0.0, 1.0);\n"
+            "    gl_FragColor = mix(color, sum, blendT);\n"
+            "}";
+        t = glsl_replace_func_def(s, "void main()", k_fast_radial_blur_main);
+        free(s);
+        s = t;
+    } else if (strstr(s, "enableColorAdjust") != NULL && strstr(s, "blendColorType") != NULL && strstr(s, "baseColorRangeOffset") != NULL) {
+        static const char *k_fast_adj_obj_main =
+            "void main()\n"
+            "{\n"
+            "    vec4 texColor = texture2D(u_texture, v_texCoord);\n"
+            "    if (texColor.a > 0.0) {\n"
+            "        if (enableColorAdjust == 1) {\n"
+            "            vec3 old_RGB = texColor.xyz;\n"
+            "            bool doAdj = (0 == blendColorType) ||\n"
+            "                (1 == blendColorType && old_RGB.x > (old_RGB.z + baseColorRangeOffset) && old_RGB.x > (old_RGB.y + baseColorRangeOffset)) ||\n"
+            "                (2 == blendColorType && old_RGB.y > (old_RGB.x + baseColorRangeOffset) && old_RGB.y > (old_RGB.z + baseColorRangeOffset)) ||\n"
+            "                (3 == blendColorType && old_RGB.z > (old_RGB.x + baseColorRangeOffset) && old_RGB.z > (old_RGB.y + baseColorRangeOffset));\n"
+            "            if (doAdj) {\n"
+            "                vec3 change_RGB = RGBtoHSV(old_RGB, HNumber, SNumber, VNumber);\n"
+            "                vec3 new_RGB = HSVtoRGB(change_RGB);\n"
+            "                texColor = vec4(new_RGB, texColor.a);\n"
+            "            }\n"
+            "        }\n"
+            "        if (blendColorAdjust == 1) {\n"
+            "            texColor = vec4(blendColor.r * texColor.r, blendColor.g * texColor.g, blendColor.b * texColor.b, texColor.a) * blendColor.a;\n"
+            "        }\n"
+            "    }\n"
+            "    gl_FragColor = texColor;\n"
+            "}";
+        t = glsl_replace_func_def(s, "void main()", k_fast_adj_obj_main);
+        free(s);
+        s = t;
+    }
+
     if (out_modified) {
         *out_modified = (strcmp(raw, s) != 0) ? 1 : 0;
     }
@@ -721,7 +843,9 @@ void gl_shim_ShaderSource(GLuint shader, GLsizei count, const GLchar *const *str
 
     const GLchar *src_ptr = clean;
     GLint src_len = (GLint)strlen(clean);
+#ifdef NG_TEST_HARNESS
     remember_shader_src(shader, clean, modified);
+#endif
     glShaderSource(shader, 1, &src_ptr, &src_len);
     free(clean);
 }
@@ -743,10 +867,12 @@ void gl_shim_CompileShader(GLuint shader) {
         LOGE("[SHADER] Compile FAILED shader=%u (fail=%u ok=%u dt=%.1fms): %s",
              (unsigned)shader, (unsigned)g_shader_compile_fail,
              (unsigned)g_shader_compile_ok, (double)dt_us / 1000.0, info);
+#ifdef NG_TEST_HARNESS
         const NgShaderSrcSlot *slot = lookup_shader_slot(shader);
         if (slot && slot->src) {
             LOGE("[SHADER] Failing preprocessed source:\n%.1200s", slot->src);
         }
+#endif
         ng_log_flush();
     } else {
         g_shader_compile_ok++;
@@ -761,7 +887,6 @@ void gl_shim_CompileShader(GLuint shader) {
 
 void gl_shim_DeleteProgram(GLuint program) {
     if (program == 0) return;
-    glFinish();
     glDeleteProgram(program);
 }
 

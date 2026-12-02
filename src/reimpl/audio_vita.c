@@ -23,6 +23,7 @@
 
 #include <psp2/audioout.h>
 #include <psp2/kernel/clib.h>
+#include <psp2/kernel/cpu.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
 
@@ -45,8 +46,8 @@
 #define NG_AUDIO_GRAIN_FRAMES    1024u
 #define NG_AUDIO_STREAM_BUF_SZ   8192u
 #define NG_AUDIO_MAX_VOICES      16
-#define NG_AUDIO_SFX_CACHE_MAX   64
-#define NG_AUDIO_SFX_BUDGET      (6u * 1024u * 1024u)
+#define NG_AUDIO_SFX_CACHE_MAX   256
+#define NG_AUDIO_SFX_BUDGET      (24u * 1024u * 1024u)
 #define NG_AUDIO_SFX_SINGLE_MAX  (3u * 1024u * 1024u)
 #define NG_AUDIO_BGM_DECODE_CHUNK 1024u
 
@@ -543,8 +544,10 @@ static int32_t              g_stat_max_peak    = 0;
 static int32_t              g_win_peak         = 0;
 static uint64_t             g_win_sum_sq       = 0;
 static uint64_t             g_win_samples      = 0;
+#ifdef NG_TEST_HARNESS
 static uint32_t             g_win_grains       = 0;
 static int                  g_logged_first_pcm = 0;
+#endif
 static int                  g_logged_out_err   = 0;
 
 static float clamp01(float v) {
@@ -865,20 +868,54 @@ static void voice_release_locked(SfxVoice *v) {
     }
 }
 
+/* 64-entry missing-SFX negative cache (stops repeated OBB lookups on absent files) */
+#define NG_AUDIO_NEG_CACHE_MAX 64
+static uint64_t g_sfx_neg_hashes[NG_AUDIO_NEG_CACHE_MAX];
+static uint32_t g_sfx_neg_next = 0;
+
+static uint64_t sfx_hash_path(const char *path) {
+    uint64_t h = 14695981039346656037ULL;
+    for (const unsigned char *p = (const unsigned char *)path; *p; p++) {
+        h ^= (uint64_t)(*p);
+        h *= 1099511628211ULL;
+    }
+    return h ? h : 1ULL;
+}
+
+static int sfx_neg_contains_locked(uint64_t h) {
+    for (int i = 0; i < NG_AUDIO_NEG_CACHE_MAX; i++) {
+        if (g_sfx_neg_hashes[i] == h) return 1;
+    }
+    return 0;
+}
+
+static void sfx_neg_insert_locked(uint64_t h) {
+    if (sfx_neg_contains_locked(h)) return;
+    g_sfx_neg_hashes[g_sfx_neg_next] = h;
+    g_sfx_neg_next = (g_sfx_neg_next + 1u) & (NG_AUDIO_NEG_CACHE_MAX - 1u);
+}
+
 /* Ensure SFX path is decoded and in cache; returns cache index or -1 (never holds lock during I/O/decode!).
  * When pin_ref != 0, increments refcount while still holding g_audio_mtx so there is zero TOCTOU window. */
 static int sfx_ensure_cached(const char *path, int pin_ref) {
     if (!path || !path[0]) return -1;
     ensure_audio_mtx();
 
+    uint64_t path_hash = sfx_hash_path(path);
+
     sceKernelLockLwMutex(&g_audio_mtx, 1, NULL);
     int idx = sfx_cache_find_locked(path);
-    if (idx >= 0 && pin_ref) {
-        g_sfx_cache[idx].refcount++;
-        g_sfx_cache[idx].lru = ++g_lru_tick;
+    if (idx >= 0) {
+        if (pin_ref) {
+            g_sfx_cache[idx].refcount++;
+            g_sfx_cache[idx].lru = ++g_lru_tick;
+        }
+        sceKernelUnlockLwMutex(&g_audio_mtx, 1);
+        return idx;
     }
+    int is_neg = sfx_neg_contains_locked(path_hash);
     sceKernelUnlockLwMutex(&g_audio_mtx, 1);
-    if (idx >= 0) return idx;
+    if (is_neg) return -1;
 
     /* Decode outside mixer mutex so audio playback thread never stalls */
     if (audio_has_ext_ci(path, ".wma")) {
@@ -886,6 +923,9 @@ static int sfx_ensure_cached(const char *path, int pin_ref) {
         if (++wma_warns <= 5u) {
             LOGW("[AUDIO] Unsupported WMA SFX \"%s\" — returning silent no-op", path);
         }
+        sceKernelLockLwMutex(&g_audio_mtx, 1, NULL);
+        sfx_neg_insert_locked(path_hash);
+        sceKernelUnlockLwMutex(&g_audio_mtx, 1);
         return -1;
     }
 
@@ -897,6 +937,9 @@ static int sfx_ensure_cached(const char *path, int pin_ref) {
         if (++miss_warns <= 10u) {
             LOGW("[AUDIO] SFX not found: \"%s\"", path);
         }
+        sceKernelLockLwMutex(&g_audio_mtx, 1, NULL);
+        sfx_neg_insert_locked(path_hash);
+        sceKernelUnlockLwMutex(&g_audio_mtx, 1);
         return -1;
     }
 
@@ -1006,12 +1049,14 @@ static int audio_mixer_thread(SceSize args, void *argp) {
         int active_voices = 0;
         uint32_t sfx_s = mix_sfx_locked(g_mix_acc, NG_AUDIO_GRAIN_FRAMES, &active_voices);
         int port = g_port;
+        const uint32_t total_samples = NG_AUDIO_GRAIN_FRAMES * 2u;
+
+#ifdef NG_TEST_HARNESS
         int bgm_now = (g_bgm.playing && !g_bgm.paused) ? 1 : 0;
 
         /* Saturate to S16LE & accumulate peak/RMS metrics */
         int32_t grain_peak = 0;
         uint64_t grain_sq  = 0;
-        const uint32_t total_samples = NG_AUDIO_GRAIN_FRAMES * 2u;
         for (uint32_t i = 0; i < total_samples; i++) {
             int32_t v = g_mix_acc[i];
             if (v > 32767) v = 32767;
@@ -1059,6 +1104,19 @@ static int audio_mixer_thread(SceSize args, void *argp) {
                  (unsigned long long)log_grains, (unsigned long long)log_bgm,
                  (unsigned long long)log_sfx, (int)log_peak, log_rms, active_voices, bgm_now);
         }
+#else
+        (void)active_voices;
+        for (uint32_t i = 0; i < total_samples; i++) {
+            int32_t v = g_mix_acc[i];
+            if (v > 32767) v = 32767;
+            else if (v < -32768) v = -32768;
+            g_mix_out[i] = (int16_t)v;
+        }
+        g_stat_grains++;
+        g_stat_bgm_samples += bgm_s;
+        g_stat_sfx_samples += sfx_s;
+        sceKernelUnlockLwMutex(&g_audio_mtx, 1);
+#endif
 
         if (port >= 0) {
             int rc = sceAudioOutOutput(port, g_mix_out);
@@ -1113,7 +1171,7 @@ static void ensure_mixer_started(void) {
                                        0x10000100,
                                        0x10000,
                                        0,
-                                       0,
+                                       SCE_KERNEL_CPU_MASK_USER_2,
                                        NULL);
     if (tid >= 0) {
         g_thread_id = tid;
@@ -1181,6 +1239,8 @@ void audio_vita_end(void) {
         g_sfx_cache[i].refcount = 0;
         sfx_cache_free_slot_locked(i);
     }
+    memset(g_sfx_neg_hashes, 0, sizeof(g_sfx_neg_hashes));
+    g_sfx_neg_next = 0;
     bgm_close_locked();
     int port = g_port;
     g_port   = -1;

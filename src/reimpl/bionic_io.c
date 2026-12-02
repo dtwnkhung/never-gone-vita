@@ -53,9 +53,9 @@
 #define BIONIC_MAP_FIXED    0x10
 #define BIONIC_MAP_ANON     0x20
 
-/* 32 x 64 KB = 2 MiB LRU block cache + 256 KB sequential prefetch (M0 budget §4.2) */
-#define OBB_CACHE_SLOTS     32
-#define OBB_BLK_HASH_SIZE   64
+/* 64 x 64 KB = 4 MiB LRU block cache + 256 KB sequential prefetch */
+#define OBB_CACHE_SLOTS     64
+#define OBB_BLK_HASH_SIZE   128
 #define OBB_BLK_SIZE        (64u * 1024u)
 #define OBB_PREFETCH_BLKS   4
 #define OBB_DIRECT_THRESH   (256u * 1024u)
@@ -1168,12 +1168,14 @@ size_t bionic_fwrite(const void *ptr, size_t size, size_t nmemb, FILE *f) {
     if (!ptr || !f || size == 0 || nmemb == 0) return 0;
     int kind = bionic_stdstream_kind(f);
     if (kind == 2 || kind == 3) {
+#ifdef NG_TEST_HARNESS
         size_t total = size * nmemb;
         char buf[512];
         size_t n = total < sizeof(buf) - 1 ? total : sizeof(buf) - 1;
         memcpy(buf, ptr, n);
         buf[n] = '\0';
         LOGI("[%s] %s", kind == 2 ? "STDOUT" : "STDERR", buf);
+#endif
         return nmemb;
     }
     if (as_vfile(f)) return 0;
@@ -1233,7 +1235,9 @@ int bionic_fputs(const char *s, FILE *f) {
     if (!s || !f) return EOF;
     int kind = bionic_stdstream_kind(f);
     if (kind == 2 || kind == 3) {
+#ifdef NG_TEST_HARNESS
         LOGI("[%s] %s", kind == 2 ? "STDOUT" : "STDERR", s);
+#endif
         return 0;
     }
     if (as_vfile(f)) return EOF;
@@ -1290,6 +1294,10 @@ int bionic_setvbuf(FILE *f, char *buf, int mode, size_t size) {
 }
 
 int bionic_printf(const char *fmt, ...) {
+#ifndef NG_TEST_HARNESS
+    (void)fmt;
+    return 0;
+#else
     char fbuf[512], buf[1024];
     va_list ap;
     va_start(ap, fmt);
@@ -1297,52 +1305,75 @@ int bionic_printf(const char *fmt, ...) {
     va_end(ap);
     LOGI("[STDOUT] %s", buf);
     return n;
+#endif
 }
 
 int bionic_vprintf(const char *fmt, va_list ap) {
+#ifndef NG_TEST_HARNESS
+    (void)fmt;
+    (void)ap;
+    return 0;
+#else
     char fbuf[512], buf[1024];
     int n = vsnprintf(buf, sizeof(buf), bionic_rewrite_z_fmt(fmt, fbuf, sizeof(fbuf)), ap);
     LOGI("[STDOUT] %s", buf);
     return n;
+#endif
 }
 
 int bionic_puts(const char *s) {
+#ifdef NG_TEST_HARNESS
     LOGI("[STDOUT] %s", s ? s : "(null)");
+#else
+    (void)s;
+#endif
     return 0;
 }
 
 int bionic_fprintf(FILE *f, const char *fmt, ...) {
+    int kind = bionic_stdstream_kind(f);
+    if (kind == 2 || kind == 3) {
+#ifndef NG_TEST_HARNESS
+        (void)fmt;
+        return 0;
+#else
+        char fbuf[512], buf[1024];
+        const char *rfmt = bionic_rewrite_z_fmt(fmt, fbuf, sizeof(fbuf));
+        va_list ap;
+        va_start(ap, fmt);
+        int n = vsnprintf(buf, sizeof(buf), rfmt, ap);
+        va_end(ap);
+        LOGI("[%s] %s", kind == 2 ? "STDOUT" : "STDERR", buf);
+        return n;
+#endif
+    }
+    if (!f || as_vfile(f)) return -1;
     char fbuf[512];
     const char *rfmt = bionic_rewrite_z_fmt(fmt, fbuf, sizeof(fbuf));
     va_list ap;
     va_start(ap, fmt);
-    int n;
-    int kind = bionic_stdstream_kind(f);
-    if (kind == 2 || kind == 3) {
-        char buf[1024];
-        n = vsnprintf(buf, sizeof(buf), rfmt, ap);
-        LOGI("[%s] %s", kind == 2 ? "STDOUT" : "STDERR", buf);
-    } else if (!f || as_vfile(f)) {
-        n = -1;
-    } else {
-        n = vfprintf(f, rfmt, ap);
-    }
+    int n = vfprintf(f, rfmt, ap);
     va_end(ap);
     return n;
 }
 
 int bionic_vfprintf(FILE *f, const char *fmt, va_list ap) {
-    char fbuf[512];
-    const char *rfmt = bionic_rewrite_z_fmt(fmt, fbuf, sizeof(fbuf));
     int kind = bionic_stdstream_kind(f);
     if (kind == 2 || kind == 3) {
-        char buf[1024];
-        int n = vsnprintf(buf, sizeof(buf), rfmt, ap);
+#ifndef NG_TEST_HARNESS
+        (void)fmt;
+        (void)ap;
+        return 0;
+#else
+        char fbuf[512], buf[1024];
+        int n = vsnprintf(buf, sizeof(buf), bionic_rewrite_z_fmt(fmt, fbuf, sizeof(fbuf)), ap);
         LOGI("[%s] %s", kind == 2 ? "STDOUT" : "STDERR", buf);
         return n;
+#endif
     }
     if (!f || as_vfile(f)) return -1;
-    return vfprintf(f, rfmt, ap);
+    char fbuf[512];
+    return vfprintf(f, bionic_rewrite_z_fmt(fmt, fbuf, sizeof(fbuf)), ap);
 }
 
 int bionic_sprintf(char *buf, const char *fmt, ...) {

@@ -99,6 +99,7 @@ int        patch_u32_checked(uintptr_t addr, uint32_t expected, uint32_t replace
 /* Preimage-verified __kuser_memory_barrier / __kuser_cmpxchg patchers (66 total sites) */
 int so_apply_kuser_patches_ffmpeg(const so_module *mod);
 int so_apply_kuser_patches_cocos(const so_module *mod);
+int so_apply_perf_patches_cocos(const so_module *mod);
 
 #ifdef __cplusplus
 }

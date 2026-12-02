@@ -487,6 +487,326 @@ else:
         gu_text = gu_text.replace(old_bmap_reset, new_bmap_reset, 1)
         gu_p.write_text(gu_text, encoding="utf-8")
         print("[setup_deps] Patched NG_GLSL_BINDINGS_ZERO in third_party/vitaGL/source/utils/glsl_utils.c")
+
+# 5. NG_VLC_16: expand vertex layout cache from 4 -> 16 entries for Cocos2d-x multi-shader frames
+cs_p = Path("third_party/vitaGL/source/custom_shaders.c")
+cs_text = cs_p.read_text(encoding="utf-8")
+cs_changed = False
+if "NG_VLC_16" in cs_text:
+    print("[setup_deps] NG_VLC_16 already patched in third_party/vitaGL/source/custom_shaders.c")
+else:
+    old_vlc = "#define VERTEX_LAYOUT_CACHE_ENTRIES 4"
+    new_vlc = "/* NG_VLC_16: Cocos2d-x uses 6-8 distinct shader/VAO vertex layouts per frame */\n#define VERTEX_LAYOUT_CACHE_ENTRIES 16"
+    if old_vlc not in cs_text:
+        print("ERROR: Could not find VERTEX_LAYOUT_CACHE_ENTRIES in custom_shaders.c", file=sys.stderr)
+        sys.exit(1)
+    cs_text = cs_text.replace(old_vlc, new_vlc, 1)
+    cs_changed = True
+    print("[setup_deps] Patched NG_VLC_16 in third_party/vitaGL/source/custom_shaders.c")
+
+# 6. NG_FRAG_PROG_CACHE: 64-set x 4-way SceGxmFragmentProgram cache to stop blend-switch rebuild storms
+gh_p = Path("third_party/vitaGL/source/utils/gxm_utils.h")
+gh_text = gh_p.read_text(encoding="utf-8")
+if "NG_FRAG_PROG_CACHE" in gh_text:
+    print("[setup_deps] NG_FRAG_PROG_CACHE already patched in gxm_utils.h")
+else:
+    old_gh = "void vglVertexProgramCacheInvalidate(SceGxmShaderPatcherId id);"
+    new_gh = r"""void vglVertexProgramCacheInvalidate(SceGxmShaderPatcherId id);
+
+/* NG_FRAG_PROG_CACHE: set-associative cache for patched SceGxmFragmentProgram */
+int vglCreateFragmentProgram(SceGxmShaderPatcherId id, SceGxmOutputRegisterFormat fmt, SceGxmMultisampleMode msaa_mode, const SceGxmBlendInfo *blend_cfg, const SceGxmProgram *vertex_link, SceGxmFragmentProgram **prog);
+void vglFragmentProgramCacheReset(void);
+void vglFragmentProgramCacheInvalidateId(SceGxmShaderPatcherId id);
+void vglFragmentProgramCacheInvalidateVertex(const SceGxmProgram *vertex_link);"""
+    if old_gh not in gh_text:
+        print("ERROR: Could not find vglVertexProgramCacheInvalidate in gxm_utils.h", file=sys.stderr)
+        sys.exit(1)
+    gh_text = gh_text.replace(old_gh, new_gh, 1)
+    gh_p.write_text(gh_text, encoding="utf-8")
+    print("[setup_deps] Patched NG_FRAG_PROG_CACHE in gxm_utils.h")
+
+gc_p = Path("third_party/vitaGL/source/utils/gxm_utils.c")
+gc_text = gc_p.read_text(encoding="utf-8")
+if "NG_FRAG_PROG_CACHE" in gc_text:
+    print("[setup_deps] NG_FRAG_PROG_CACHE already patched in gxm_utils.c")
+else:
+    old_gc_reset = "void vglVertexProgramCacheReset(void) {"
+    new_gc_reset = r"""/* NG_FRAG_PROG_CACHE: 64-set x 4-way SceGxmFragmentProgram cache + MRU fast path */
+#define FRAG_PROGRAM_CACHE_WAYS 4
+#define FRAG_PROGRAM_CACHE_SETS 64
+
+typedef struct {
+	SceGxmShaderPatcherId id;
+	const SceGxmProgram *vertex_link;
+	uint32_t fmt;
+	uint32_t msaa_mode;
+	uint32_t has_blend;
+	SceGxmBlendInfo blend_info;
+} frag_program_cache_key;
+
+typedef struct {
+	uint64_t hash;
+	frag_program_cache_key key;
+	SceGxmFragmentProgram *prog;
+} frag_program_cache_entry;
+
+static frag_program_cache_entry frag_program_cache[FRAG_PROGRAM_CACHE_SETS][FRAG_PROGRAM_CACHE_WAYS] = {};
+static frag_program_cache_key frag_program_cache_mru_key = {};
+static SceGxmFragmentProgram *frag_program_cache_mru_prog = NULL;
+static GLboolean frag_program_cache_mru_valid = GL_FALSE;
+static uint8_t frag_program_cache_next[FRAG_PROGRAM_CACHE_SETS] = {};
+
+static inline __attribute__((always_inline)) GLboolean frag_program_keys_equal(const frag_program_cache_key *a, const frag_program_cache_key *b) {
+	return a->id == b->id &&
+		a->vertex_link == b->vertex_link &&
+		a->fmt == b->fmt &&
+		a->msaa_mode == b->msaa_mode &&
+		a->has_blend == b->has_blend &&
+		sceClibMemcmp(&a->blend_info, &b->blend_info, sizeof(SceGxmBlendInfo)) == 0;
+}
+
+int vglCreateFragmentProgram(SceGxmShaderPatcherId id, SceGxmOutputRegisterFormat fmt, SceGxmMultisampleMode msaa_mode, const SceGxmBlendInfo *blend_cfg, const SceGxmProgram *vertex_link, SceGxmFragmentProgram **prog) {
+	frag_program_cache_key k;
+	sceClibMemset(&k, 0, sizeof(k));
+	k.id = id;
+	k.vertex_link = vertex_link;
+	k.fmt = (uint32_t)fmt;
+	k.msaa_mode = (uint32_t)msaa_mode;
+	if (blend_cfg) {
+		k.has_blend = 1;
+		sceClibMemcpy(&k.blend_info, blend_cfg, sizeof(SceGxmBlendInfo));
+	}
+
+	if (frag_program_cache_mru_valid && frag_program_keys_equal(&frag_program_cache_mru_key, &k)) {
+		*prog = frag_program_cache_mru_prog;
+		return 0;
+	}
+
+	uint64_t hash = XXH3_64bits(&k, sizeof(k));
+	uint32_t set = (uint32_t)(hash ^ (hash >> 32)) & (FRAG_PROGRAM_CACHE_SETS - 1);
+	frag_program_cache_entry *entries = frag_program_cache[set];
+	for (uint32_t i = 0; i < FRAG_PROGRAM_CACHE_WAYS; i++) {
+		if (entries[i].key.id == id && entries[i].hash == hash && frag_program_keys_equal(&entries[i].key, &k)) {
+			*prog = entries[i].prog;
+			frag_program_cache_mru_key = k;
+			frag_program_cache_mru_prog = *prog;
+			frag_program_cache_mru_valid = GL_TRUE;
+			return 0;
+		}
+	}
+
+	int r = sceGxmShaderPatcherCreateFragmentProgram(gxm_shader_patcher, id, fmt, msaa_mode, blend_cfg, vertex_link, prog);
+	if (!r) {
+		uint32_t slot = FRAG_PROGRAM_CACHE_WAYS;
+		for (uint32_t i = 0; i < FRAG_PROGRAM_CACHE_WAYS; i++) {
+			if (!entries[i].key.id) {
+				slot = i;
+				break;
+			}
+		}
+		if (slot == FRAG_PROGRAM_CACHE_WAYS) {
+			slot = frag_program_cache_next[set];
+		}
+		entries[slot].hash = hash;
+		entries[slot].key = k;
+		entries[slot].prog = *prog;
+		frag_program_cache_next[set] = (slot + 1) & (FRAG_PROGRAM_CACHE_WAYS - 1);
+		frag_program_cache_mru_key = k;
+		frag_program_cache_mru_prog = *prog;
+		frag_program_cache_mru_valid = GL_TRUE;
+	}
+	return r;
+}
+
+void vglFragmentProgramCacheReset(void) {
+	sceClibMemset(frag_program_cache, 0, sizeof(frag_program_cache));
+	sceClibMemset(&frag_program_cache_mru_key, 0, sizeof(frag_program_cache_mru_key));
+	frag_program_cache_mru_prog = NULL;
+	frag_program_cache_mru_valid = GL_FALSE;
+	sceClibMemset(frag_program_cache_next, 0, sizeof(frag_program_cache_next));
+}
+
+void vglFragmentProgramCacheInvalidateId(SceGxmShaderPatcherId id) {
+	if (frag_program_cache_mru_valid && frag_program_cache_mru_key.id == id) {
+		frag_program_cache_mru_valid = GL_FALSE;
+		frag_program_cache_mru_prog = NULL;
+	}
+	for (uint32_t set = 0; set < FRAG_PROGRAM_CACHE_SETS; set++) {
+		for (uint32_t way = 0; way < FRAG_PROGRAM_CACHE_WAYS; way++) {
+			if (frag_program_cache[set][way].key.id == id) {
+				sceClibMemset(&frag_program_cache[set][way], 0, sizeof(frag_program_cache[set][way]));
+			}
+		}
+	}
+}
+
+void vglFragmentProgramCacheInvalidateVertex(const SceGxmProgram *vertex_link) {
+	if (!vertex_link) {
+		return;
+	}
+	if (frag_program_cache_mru_valid && frag_program_cache_mru_key.vertex_link == vertex_link) {
+		frag_program_cache_mru_valid = GL_FALSE;
+		frag_program_cache_mru_prog = NULL;
+	}
+	for (uint32_t set = 0; set < FRAG_PROGRAM_CACHE_SETS; set++) {
+		for (uint32_t way = 0; way < FRAG_PROGRAM_CACHE_WAYS; way++) {
+			if (frag_program_cache[set][way].key.vertex_link == vertex_link) {
+				sceClibMemset(&frag_program_cache[set][way], 0, sizeof(frag_program_cache[set][way]));
+			}
+		}
+	}
+}
+
+void vglVertexProgramCacheReset(void) {
+	vglFragmentProgramCacheReset();"""
+    old_gc_inv = "\tsceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, id);\n}"
+    new_gc_inv = "\tvglFragmentProgramCacheInvalidateId(id);\n\tsceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, id);\n}"
+    if old_gc_reset not in gc_text or old_gc_inv not in gc_text:
+        print("ERROR: Could not find anchors in gxm_utils.c", file=sys.stderr)
+        sys.exit(1)
+    gc_text = gc_text.replace(old_gc_reset, new_gc_reset, 1).replace(old_gc_inv, new_gc_inv, 1)
+    gc_p.write_text(gc_text, encoding="utf-8")
+    print("[setup_deps] Patched NG_FRAG_PROG_CACHE in gxm_utils.c")
+
+sh_p = Path("third_party/vitaGL/source/shared.h")
+sh_text = sh_p.read_text(encoding="utf-8")
+if "NG_FRAG_PROG_CACHE" in sh_text:
+    print("[setup_deps] NG_FRAG_PROG_CACHE already patched in shared.h")
+else:
+    old_sh = "\tint r = sceGxmShaderPatcherCreateFragmentProgram(gxm_shader_patcher, id, fmt, msaa_mode, blend_cfg, vertex_link, prog);"
+    new_sh = "\tint r = vglCreateFragmentProgram(id, fmt, msaa_mode, blend_cfg, vertex_link, prog); /* NG_FRAG_PROG_CACHE */"
+    if old_sh not in sh_text:
+        print("ERROR: Could not find patch_fragment_program call in shared.h", file=sys.stderr)
+        sys.exit(1)
+    sh_text = sh_text.replace(old_sh, new_sh, 1)
+    sh_p.write_text(sh_text, encoding="utf-8")
+    print("[setup_deps] Patched NG_FRAG_PROG_CACHE in shared.h")
+
+if "NG_FRAG_PROG_CACHE" in cs_text:
+    print("[setup_deps] NG_FRAG_PROG_CACHE already patched in custom_shaders.c")
+else:
+    old_cs_rel = "\t\tvgl_free((void *)s->prog);\n\t\twhile (s->mat) {"
+    new_cs_rel = "\t\tvglFragmentProgramCacheInvalidateVertex(s->prog); /* NG_FRAG_PROG_CACHE */\n\t\tvgl_free((void *)s->prog);\n\t\twhile (s->mat) {"
+    if old_cs_rel not in cs_text:
+        print("ERROR: Could not find release_shader anchor in custom_shaders.c", file=sys.stderr)
+        sys.exit(1)
+    cs_text = cs_text.replace(old_cs_rel, new_cs_rel, 1)
+    cs_changed = True
+    print("[setup_deps] Patched NG_FRAG_PROG_CACHE in custom_shaders.c")
+
+ffp_p = Path("third_party/vitaGL/source/ffp.c")
+ffp_text = ffp_p.read_text(encoding="utf-8")
+if "NG_FRAG_PROG_CACHE" in ffp_text:
+    print("[setup_deps] NG_FRAG_PROG_CACHE already patched in ffp.c")
+else:
+    old_ffp = "\t\t\tsceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, frag_shader_cache[frag_shader_cache_idx].id);"
+    new_ffp = "\t\t\tvglFragmentProgramCacheInvalidateId(frag_shader_cache[frag_shader_cache_idx].id); /* NG_FRAG_PROG_CACHE */\n\t\t\tsceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, frag_shader_cache[frag_shader_cache_idx].id);"
+    if old_ffp not in ffp_text:
+        print("ERROR: Could not find ffp unregister anchor in ffp.c", file=sys.stderr)
+        sys.exit(1)
+    ffp_text = ffp_text.replace(old_ffp, new_ffp, 1)
+    ffp_p.write_text(ffp_text, encoding="utf-8")
+    print("[setup_deps] Patched NG_FRAG_PROG_CACHE in ffp.c")
+
+# 7. NG_MEM_SHADER_CACHE: 64-entry RAM cache for serialized .gxp binaries to stop duplicate disk reads
+if "NG_MEM_SHADER_CACHE" in cs_text:
+    print("[setup_deps] NG_MEM_SHADER_CACHE already patched in third_party/vitaGL/source/custom_shaders.c")
+else:
+    old_inc = "#include <string.h>\n#include \"shared.h\""
+    new_inc = "#include <stdlib.h>\n#include <string.h>\n#include \"shared.h\""
+    old_load = "#ifdef HAVE_SHADER_CACHE\nstatic GLboolean load_cached_shader(const char *cache_fname, shader *s, GLboolean load_bindings) {"
+    new_load = r"""#ifdef HAVE_SHADER_CACHE
+/* NG_MEM_SHADER_CACHE: 64-entry (max 2 MiB) in-memory serialized .gxp cache in newlib heap */
+#define NG_MEM_SC_MAX       64
+#define NG_MEM_SC_MAX_BYTES (2u * 1024u * 1024u)
+#define NG_MEM_SC_ENTRY_MAX (512u * 1024u)
+
+typedef struct {
+	char      fname[256];
+	GLboolean has_bindings;
+	void     *data;
+	size_t    size;
+} ng_mem_sc_entry;
+
+static ng_mem_sc_entry ng_mem_sc[NG_MEM_SC_MAX];
+static uint32_t ng_mem_sc_next = 0;
+static size_t   ng_mem_sc_bytes = 0;
+
+static void *ng_mem_sc_lookup(const char *cache_fname, GLboolean load_bindings, size_t *out_sz) {
+	if (!cache_fname || !cache_fname[0]) return NULL;
+	for (uint32_t i = 0; i < NG_MEM_SC_MAX; i++) {
+		if (ng_mem_sc[i].data && ng_mem_sc[i].has_bindings == load_bindings &&
+		    strcmp(ng_mem_sc[i].fname, cache_fname) == 0) {
+			if (out_sz) *out_sz = ng_mem_sc[i].size;
+			return ng_mem_sc[i].data;
+		}
+	}
+	return NULL;
+}
+
+static void ng_mem_sc_store(const char *cache_fname, GLboolean has_bindings, const void *buf, size_t sz) {
+	if (!cache_fname || !cache_fname[0] || !buf || sz == 0 || sz > NG_MEM_SC_ENTRY_MAX) return;
+	if (strlen(cache_fname) >= sizeof(ng_mem_sc[0].fname)) return;
+	if (ng_mem_sc_lookup(cache_fname, has_bindings, NULL) != NULL) return;
+
+	while (ng_mem_sc_bytes + sz > NG_MEM_SC_MAX_BYTES) {
+		uint32_t idx = ng_mem_sc_next;
+		uint32_t scanned = 0;
+		while (!ng_mem_sc[idx].data && scanned < NG_MEM_SC_MAX) {
+			idx = (idx + 1u) & (NG_MEM_SC_MAX - 1u);
+			scanned++;
+		}
+		if (!ng_mem_sc[idx].data) break;
+		ng_mem_sc_bytes -= ng_mem_sc[idx].size;
+		free(ng_mem_sc[idx].data);
+		ng_mem_sc[idx].data = NULL;
+		ng_mem_sc[idx].size = 0;
+		ng_mem_sc[idx].fname[0] = '\0';
+		ng_mem_sc_next = (idx + 1u) & (NG_MEM_SC_MAX - 1u);
+	}
+
+	uint32_t slot = ng_mem_sc_next;
+	if (ng_mem_sc[slot].data) {
+		ng_mem_sc_bytes -= ng_mem_sc[slot].size;
+		free(ng_mem_sc[slot].data);
+		ng_mem_sc[slot].data = NULL;
+		ng_mem_sc[slot].size = 0;
+	}
+	void *copy = malloc(sz);
+	if (!copy) return;
+	sceClibMemcpy(copy, buf, sz);
+	snprintf(ng_mem_sc[slot].fname, sizeof(ng_mem_sc[slot].fname), "%s", cache_fname);
+	ng_mem_sc[slot].has_bindings = has_bindings;
+	ng_mem_sc[slot].data = copy;
+	ng_mem_sc[slot].size = sz;
+	ng_mem_sc_bytes += sz;
+	ng_mem_sc_next = (slot + 1u) & (NG_MEM_SC_MAX - 1u);
+}
+
+static GLboolean load_cached_shader(const char *cache_fname, shader *s, GLboolean load_bindings) {
+	size_t mem_sz = 0;
+	void *mem_buf = ng_mem_sc_lookup(cache_fname, load_bindings, &mem_sz);
+	if (mem_buf && unserialize_shader(mem_buf, mem_sz, s, load_bindings)) {
+		wb_sc_stats.hits++;
+		return GL_TRUE;
+	}"""
+    old_disk_hit = "\tvgl_free(buf);\n\twb_sc_stats.hits++;\n\treturn GL_TRUE;"
+    new_disk_hit = "\tng_mem_sc_store(cache_fname, load_bindings, buf, sz);\n\tvgl_free(buf);\n\twb_sc_stats.hits++;\n\treturn GL_TRUE;"
+    old_comp_wr = "\t\tsize_t sz;\n\t\tvoid *buf = serialize_shader(NULL, &sz, s, save_bindings);\n\t\tint wr = buf ? sceIoWrite(f, buf, sz) : -1;"
+    new_comp_wr = "\t\tsize_t sz;\n\t\tvoid *buf = serialize_shader(NULL, &sz, s, save_bindings);\n\t\tif (buf) {\n\t\t\tng_mem_sc_store(cache_fname, save_bindings, buf, sz);\n\t\t}\n\t\tint wr = buf ? sceIoWrite(f, buf, sz) : -1;"
+    for lbl, old_s in [("include", old_inc), ("load_cached_shader", old_load), ("disk_hit", old_disk_hit), ("compile_write", old_comp_wr)]:
+        if old_s not in cs_text:
+            print(f"ERROR: Could not find NG_MEM_SHADER_CACHE anchor '{lbl}' in custom_shaders.c", file=sys.stderr)
+            sys.exit(1)
+    cs_text = cs_text.replace(old_inc, new_inc, 1)
+    cs_text = cs_text.replace(old_load, new_load, 1)
+    cs_text = cs_text.replace(old_disk_hit, new_disk_hit, 1)
+    cs_text = cs_text.replace(old_comp_wr, new_comp_wr, 1)
+    cs_changed = True
+    print("[setup_deps] Patched NG_MEM_SHADER_CACHE in third_party/vitaGL/source/custom_shaders.c")
+
+if cs_changed:
+    cs_p.write_text(cs_text, encoding="utf-8")
 PY
 
 # 1. Build kubridge stub
@@ -496,19 +816,24 @@ cmake --build build_third_party/kubridge --target kubridge_all -j8
 
 # 2. Build vitaGL locally (NEVER run `make install` into ~/vitasdk!)
 VGL_FLAGS=(
-  SINGLE_THREADED_GC=1
   HAVE_SHADER_CACHE=1
   CIRCULAR_POOL_SPEEDHACK=1
   MATH_SPEEDHACK=1
-  SAFE_DRAW=1
   SAFE_UNIFORMS=1
   NO_SPLASHSCREEN=1
-  NO_DEBUG=1
-  LOG_ERRORS=1
-  HAVE_SHARK_LOG=1
   HAVE_GLSL_TEXTURE_SIZE=1
   HAVE_GLSL_UBOS=1
 )
+if [ "${NG_VGL_SAFE_DRAW:-0}" = "1" ]; then
+  VGL_FLAGS+=(SAFE_DRAW=1)
+else
+  VGL_FLAGS+=(HAVE_VERTEX_LAYOUT_CACHE=1 INDICES_SPEEDHACK=1)
+fi
+if [ "${NG_VGL_DEBUG:-0}" = "1" ]; then
+  VGL_FLAGS+=(LOG_ERRORS=1 HAVE_SHARK_LOG=1)
+else
+  VGL_FLAGS+=(NO_DEBUG=1)
+fi
 if [ "${NG_REAL_VITA:-0}" = "1" ]; then
   echo "[setup_deps] Building vitaGL for REAL PS Vita hardware (NG_REAL_VITA=1, omitting HAVE_VITA3K_SUPPORT=1) -> ${VITAGL_OUT_DIR}/libvitaGL.a"
 else

@@ -92,7 +92,9 @@ void ng_log_vprintf(const char *tag, const char *fmt, va_list ap) {
     int is_urgent = (tag && (tag[0] == 'E' || tag[0] == 'F'));
 
     if (g_log_mtx_init) sceKernelLockLwMutex(&g_log_mtx, 1, NULL);
+#ifdef NG_TEST_HARNESS
     sceClibPrintf("%s", line);
+#endif
     if (g_log_fd >= 0) {
         if (g_log_used + (size_t)n > LOG_BUF_CAP) {
             flush_locked();
@@ -104,8 +106,13 @@ void ng_log_vprintf(const char *tag, const char *fmt, va_list ap) {
             sceIoWrite(g_log_fd, line, (SceSize)n);
         }
         uint64_t now = sceKernelGetProcessTimeWide();
+#ifdef NG_TEST_HARNESS
+        const uint64_t flush_interval_us = 2000000ULL;
+#else
+        const uint64_t flush_interval_us = 10000000ULL;
+#endif
         if (is_urgent || g_log_used >= LOG_FLUSH_THR ||
-            (now > g_last_flush_us && (now - g_last_flush_us) >= 2000000ULL)) {
+            (now > g_last_flush_us && (now - g_last_flush_us) >= flush_interval_us)) {
             flush_locked();
         }
     }

@@ -975,6 +975,28 @@ int so_apply_kuser_patches_cocos(const so_module *mod) {
     return failed;
 }
 
+/* NOP redundant fullscreen CCRenderTexture::clear(0,0,0,0) in BlurSprite::draw() @ 0x004847aa
+ * (2-byte aligned Thumb-2 bl 0x52d42a) immediately before Pass 1 overwrites the entire FBO. */
+int so_apply_perf_patches_cocos(const so_module *mod) {
+    if (!mod || !mod->load_addr) return -1;
+
+    static const uint8_t k_blur_clear_orig[4] = { 0xa8, 0xf0, 0x3e, 0xfe };
+    static const uint8_t k_thumb_nop2[4]      = { 0x00, 0xbf, 0x00, 0xbf };
+
+    uintptr_t target = mod->load_addr + 0x004847aau;
+    const uint8_t *cur = (const uint8_t *)target;
+    if (memcmp(cur, k_blur_clear_orig, sizeof(k_blur_clear_orig)) != 0) {
+        LOGW("[PATCH] BlurSprite::draw clear() preimage mismatch @ 0x%08x: %02x %02x %02x %02x",
+             (unsigned)target, cur[0], cur[1], cur[2], cur[3]);
+        return -1;
+    }
+
+    kuKernelCpuUnrestrictedMemcpy((void *)target, k_thumb_nop2, sizeof(k_thumb_nop2));
+    so_flush_caches(mod);
+    LOGI("[PATCH] BlurSprite::draw redundant CCRenderTexture::clear() NOPed @ 0x%08x", (unsigned)target);
+    return 0;
+}
+
 /* P019-P066: libffmpeg.so (48 sites in .text literal pools; ELF VA == file_offset) */
 int so_apply_kuser_patches_ffmpeg(const so_module *mod) {
     if (!mod || !mod->load_addr) return -1;

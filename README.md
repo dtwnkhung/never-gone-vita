@@ -231,6 +231,10 @@ Bản port đã được tác giả thử trên Vita thật. Các mục dưới 
 - [ ] **Âm thanh & điều khiển**: Kiểm tra nhạc nền + hiệu ứng âm thanh qua loa/tai nghe không rè/đứt tiếng; kiểm tra đủ cụm nút chiến đấu (`Left Stick`/D-pad, `□`/`○`/`×`/`△`, `L`/`R`, `START`/`SELECT`, `SELECT+L` HUD, Front Touch).
 - [ ] **Sleep / Resume & độ ổn định dài hạn**: Đưa máy vào chế độ ngủ giữa màn chơi rồi bật lại (xác nhận `fd_fix.skprx` giữ đọc OBB bình thường không crash); chơi liên tục qua nhiều màn/boss theo dõi FPS và VRAM/RAM qua HUD `SELECT+L`.
 
+## Ghi chú lịch sử
+
+Lịch sử Git đã được viết lại để loại ảnh kiểm thử và thông tin đường dẫn cá nhân. Các mã commit cũ được ghi trong tài liệu kiểm thử chỉ mang tính lịch sử và không còn trỏ tới commit hiện tại.
+
 ## Giấy phép
 
 Mã của dự án được phát hành theo [MIT License](LICENSE), với các thành phần bên thứ ba và điều kiện riêng liệt kê tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Trò chơi gốc và dữ liệu của trò chơi không thuộc giấy phép này.

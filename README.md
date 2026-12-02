@@ -2,13 +2,15 @@
 
 Bản port **Never Gone** (Android v1.0.9, `com.hippiegame.nevergone` — Cocos2d-x 2.x + Lua 5.2.3 + FFmpeg) lên máy **PlayStation Vita** theo kiến trúc native Android SO loader (`kubridge` + `vitaGL` + `FalsoJNI`).
 
+> **1.0.0-alpha:** Đã được tác giả kiểm thử trên PS Vita thật; chưa xác minh toàn bộ trò chơi và có thể còn lỗi. Xem các giới hạn và danh sách kiểm thử bên dưới.
+
 > **Miễn trừ trách nhiệm**: Kho mã này **không** chứa tệp nhị phân trò chơi, tài nguyên bản quyền hay dữ liệu từ APK gốc. Người dùng cần tự cung cấp tệp APK hợp pháp của **Never Gone v1.0.9** để trích xuất và chuẩn bị dữ liệu.
 
 ---
 
 ## 1. Tổng quan dự án
 
-- **Title ID / Phiên bản**: `NVGN00001` / `01.09` (`Never Gone`, chế độ bộ nhớ mở rộng `ATTRIBUTE2=12`).
+- **Title ID / Phiên bản**: `NVGN00001` / `01.00` (bản port `1.0.0-alpha`) (`Never Gone`, chế độ bộ nhớ mở rộng `ATTRIBUTE2=12`).
 - **Thư mục dữ liệu trên PS Vita**: `ux0:data/nevergone/`.
 - **Chế độ hoạt động**: Bản gốc `NG_Single_Korea` là bản chơi đơn **offline hoàn toàn** (không yêu cầu quyền `INTERNET`). Các lệnh gọi mạng / Google Play IAB được trả về thất bại nhanh an toàn (không treo game).
 - **An toàn & sạch mã nguồn gốc**:
@@ -107,10 +109,10 @@ ux0:data/nevergone/
 
 ### 4.2. Dựng phụ thuộc cục bộ (`tools/setup_deps.sh`)
 
-Script dựng hoàn toàn cục bộ trong `third_party/` và `build_third_party/` — **tuyệt đối không** chạy `make install` vào `~/vitasdk`:
+Script dựng cục bộ trong `third_party/` và `build_third_party/`, không chạy `make install` vào `~/vitasdk`. **Lưu ý:** bản hiện tại cần `third_party/kubridge_inc` có sẵn hoặc bản sao trong một repo lân cận; script chưa tự tải thư mục này khi clone mới. Các phụ thuộc tải từ nhánh mặc định chưa được ghim phiên bản, vì vậy build từ bản clone sạch chưa được xác minh:
 
 - Dựng `build_third_party/kubridge/stubs/libkubridge_stub.a`.
-- Dựng `libvitaGL.a` với các cờ: `SINGLE_THREADED_GC=1`, `HAVE_SHADER_CACHE=1`, `CIRCULAR_POOL_SPEEDHACK=1`, `MATH_SPEEDHACK=1`, `SAFE_DRAW=1`, `SAFE_UNIFORMS=1`, `NO_SPLASHSCREEN=1`, `NO_DEBUG=1`, `LOG_ERRORS=1`, `HAVE_SHARK_LOG=1`, `HAVE_GLSL_TEXTURE_SIZE=1`, `HAVE_GLSL_UBOS=1` (cùng `MAX_CUSTOM_PROGRAMS=2048` và vá kiểm tra/ghi nguyên tử shader cache trong bản `third_party/vitaGL/` cục bộ).
+- Dựng `libvitaGL.a` với shader cache, vertex layout cache và các bản vá cục bộ; `NG_VGL_SAFE_DRAW=1` bật chế độ safe draw, `NG_VGL_DEBUG=1` bật log debug.
 - Tải 3 header C (`third_party/stb/stb_truetype.h`, `third_party/dr_libs/dr_mp3.h`, `third_party/dr_libs/dr_wav.h`) và phông chữ mở `third_party/fonts/font.ttf` (`NotoSans-Regular.ttf`, xác minh magic TTF `\x00\x01\x00\x00`).
 
 ```bash
@@ -205,7 +207,7 @@ Hệ thống điều khiển (`src/reimpl/input_vita.c`) kết hợp **cảm ứ
 ### 6.1. Tóm tắt kiến trúc & ngân sách bộ nhớ (`ATTRIBUTE2=12`)
 
 - **Nạp đa `.so` & cầu nối ABI**: Nạp `libffmpeg.so` (`21.37 MiB` VA) trước, sau đó `libcocos2dcpp.so` (`9.41 MiB` VA), phân giải toàn bộ `398` platform UND symbol và `26` FFmpeg cross-SO symbol, bọc `68` hàm float/double bằng `__attribute__((pcs("aapcs")))` để nối `softfp` Android sang `hardfp` VitaSDK, cùng `65` hàm static JNI (`FalsoJNI`).
-- **Đồ họa & Shader**: `vitaGL` (`960×544`, RAM `36 MiB`, CDRAM `80 MiB`, Phycont `16 MiB`, `SINGLE_THREADED_GC=1`) + bộ tiền xử lý GLSL ES 1.00 (`src/reimpl/egl_shim.c`) + bộ nhớ đệm shader trên đĩa `ux0:data/nevergone/shader_cache/` + `Cocos2dxBitmap` dựng chữ bằng `stb_truetype.h` (`NotoSans-Regular.ttf`, RGBA premultiplied `(a,a,a,a)` tương thích phép xoay `ror #24` của engine).
+- **Đồ họa & Shader**: `vitaGL` (`960×544`, RAM `36 MiB`, CDRAM `80 MiB`, Phycont `16 MiB`) + bộ tiền xử lý GLSL ES 1.00 (`src/reimpl/egl_shim.c`) + bộ nhớ đệm shader trên đĩa `ux0:data/nevergone/shader_cache/` + `Cocos2dxBitmap` dựng chữ bằng `stb_truetype.h` (`NotoSans-Regular.ttf`, RGBA premultiplied `(a,a,a,a)` tương thích phép xoay `ror #24` của engine).
 - **I/O & Lưu trữ**: Hệ thống tệp ảo đọc trực tiếp OBB `STORED` 4 KB-aligned qua bảng Central Directory trong RAM + bộ đệm LRU `32 × 64 KiB` (`2 MiB`); toàn bộ dữ liệu lưu (`DMG_*.sData`, `device_id.txt`, `prefs.kv`, `localstorage.kv` có escape không mất dữ liệu & ghi nguyên tử `.tmp`) nằm gọn trong `ux0:data/nevergone/save/`.
 - **Âm thanh**: Bộ trộn đa kênh `sceAudioOut` 44.1 kHz stereo S16LE chạy trên luồng riêng (`dr_mp3.h` + `dr_wav.h`, resampling tuyến tính cho nhạc nền 24 kHz → 44.1 kHz, hỗ trợ đầy đủ `.mp3`, `.wav` PCM, IMA-ADPCM `fmt=17`, MP3-in-WAV `fmt=85`, và chunk `JUNK`).
 - **Ngân sách LPDDR2 (~332 MiB khả dụng)**: `_newlib_heap_size_user = 192 MiB`, `sceUserMainThreadStackSize = 4 MiB`, hai `.so` `30.8 MiB`, `vitaGL` RAM + pool `46 MiB`, giữ lại khoảng **~41 MiB LPDDR2 hệ điều hành** cho trình biên dịch `libshacccg.suprx` lúc khởi chạy lần đầu.
@@ -219,7 +221,7 @@ Hệ thống điều khiển (`src/reimpl/input_vita.c`) kết hợp **cảm ứ
 
 ### 6.3. Danh sách kiểm thử M6 trên máy PS Vita thật
 
-Trước khi phát hành bản chính thức, kiểm chứng trên phần cứng thật (PCH-1000 / PCH-2000) theo các bước sau:
+Bản port đã được tác giả thử trên Vita thật. Các mục dưới đây vẫn cần được xác minh đầy đủ trước bản ổn định; trạng thái của từng mục chưa được ghi nhận:
 
 - [ ] Build bản **Release máy thật**: `NG_REAL_VITA=1 bash tools/setup_deps.sh` và `cmake -B build_vita_real -DNG_TEST_HARNESS=OFF -DNG_REAL_VITA=ON` (xác nhận **không** biên dịch `HAVE_VITA3K_SUPPORT=1` và **0** symbol `test_harness`).
 - [ ] Cài đủ `kubridge.skprx`, `libshacccg.suprx`, `fd_fix.skprx` (hoặc `rePatch`), chép `ux0:data/nevergone/` đã qua `prepare_data.py --verify-only`.

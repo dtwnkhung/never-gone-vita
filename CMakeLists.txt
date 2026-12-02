@@ -13,7 +13,7 @@ include("${VITASDK}/share/vita.cmake" REQUIRED)
 
 set(VITA_APP_NAME "Never Gone")
 set(VITA_TITLEID  "NVGN00001")
-set(VITA_VERSION  "01.09")
+set(VITA_VERSION  "01.00")
 set(VITA_MKSFOEX_FLAGS "-d ATTRIBUTE2=12")
 
 option(NG_TEST_HARNESS "Enable replay.txt input injection and glReadPixels capture (test builds only)" OFF)

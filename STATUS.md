@@ -1,6 +1,6 @@
 # STATUS — Never Gone PS Vita (`NVGN00001`)
 
-- **Mốc hiện tại**: Hoàn tất **M0 → M5 (`m5-done`)** — chờ **M6** (kiểm thử máy PS Vita thật)
+- **Mốc hiện tại**: Hoàn tất **M0 → M5 (`m5-done`)**; tác giả đã thử trên PS Vita thật, nhưng chưa xác minh toàn bộ trò chơi. Bản phát hành `1.0.0-alpha`.
 - **Việc vừa hoàn thành**:
   - Độc lập `reviewer` chấm **APPROVE** cho commit M5 `e4494df` (`analysis/reviews/e4494df.md`).
   - Đã finalize và gắn tag `m5-done`; sẵn sàng VPK release `build_vita/never_gone_vita.vpk` (`0` symbol `test_harness`, `sceUserMainThreadStackSize=4 MiB`, `_newlib_heap_size_user=192 MiB`, LiveArea 8-bit indexed hợp lệ).

@@ -75,3 +75,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .worktrees/
+
+# Locally prepared release artifacts
+release/

@@ -57,10 +57,8 @@ obb0
 *.dex
 *.arsc
 
-# Ignore game PNGs outside analysis/verify/
+# Do not distribute captured game images
 *.png
-!analysis/verify/*.png
-!analysis/verify/**/*.png
 
 # Logs and temp captures
 analysis/agy_run.log

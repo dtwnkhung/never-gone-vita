@@ -180,7 +180,7 @@ Intercept `glShaderSource(shader, count, strings, lengths)` in `src/gl/egl_shim.
 ## 2. Offline / Single-Player / Network / DRM / IAB Verification
 
 ### 2.1 Edition Proof: Standalone Offline Build (`NG_Single_Korea`)
-- Source paths embedded in `.rodata` show `/Users/<redacted>/Documents/svn/NG_Single_Korea/` — this APK is specifically the **offline single-player edition** of Never Gone.
+- Source paths embedded in `.rodata` show `<redacted>/NG_Single_Korea/` — this APK is specifically the **offline single-player edition** of Never Gone.
 - `extracted/AndroidManifest.xml` does **not even request `android.permission.INTERNET`**!
 
 ### 2.2 Disassembly-Verified Boot-to-Gameplay Flow (100% Offline)

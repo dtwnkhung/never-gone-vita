@@ -4,7 +4,7 @@ Bản port **Never Gone** (Android v1.0.9, `com.hippiegame.nevergone` — Cocos2
 
 > **1.0.0-alpha:** Đã được tác giả kiểm thử trên PS Vita thật; chưa xác minh toàn bộ trò chơi và có thể còn lỗi. Xem các giới hạn và danh sách kiểm thử bên dưới.
 
-> **Miễn trừ trách nhiệm**: Kho mã này không chứa APK, thư viện nhị phân hoặc dữ liệu trò chơi trích xuất từ APK gốc. Thư mục `analysis/verify/` có ảnh chụp màn hình trò chơi để ghi nhận kiểm thử. Người dùng cần tự cung cấp tệp APK hợp pháp của **Never Gone v1.0.9** để trích xuất và chuẩn bị dữ liệu.
+> **Miễn trừ trách nhiệm**: Kho mã này không chứa APK, thư viện nhị phân hoặc dữ liệu trò chơi trích xuất từ APK gốc. Ảnh chụp trò chơi không được phân phối trong repo công khai. Người dùng cần tự cung cấp tệp APK hợp pháp của **Never Gone v1.0.9** để trích xuất và chuẩn bị dữ liệu.
 
 ---
 

@@ -1,0 +1,701 @@
+--- a/FalsoJNI.c
++++ b/FalsoJNI.c
+@@ -22,7 +22,14 @@
+ 
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <stdint.h>
+ #include <string.h>
++
++#ifdef __arm__
++#define FJNI_AAPCS __attribute__((pcs("aapcs")))
++#else
++#define FJNI_AAPCS
++#endif
+ 
+ #include "FalsoJNI_ImplBridge.h"
+ #include "FalsoJNI_Logger.h"
+@@ -31,6 +38,7 @@
+ // Objects to be passed to client applications:
+ JavaVM jvm;
+ JNIEnv jni;
++__thread jobject fjni_cur_this = NULL;
+ 
+ // Private structs backing the above objects:
+ struct JNIInvokeInterface * _jvm; // NOLINT(bugprone-reserved-identifier)
+@@ -60,13 +68,25 @@
+ }
+ 
+ jint GetEnv(JavaVM* vm, void** env, jint version) {
+-    fjni_logv_dbg("[JVM] GetEnv(vm, **env, version:%i)", version);
++    fjni_logv_dbg("[JVM] GetEnv(vm, **env, version:0x%x)", (unsigned int)version);
+     if (!env) {
+-        fjni_logv_err("[JVM] GetEnv(vm, **env, version:%i): env is NULL!", version);
++        fjni_logv_err("[JVM] GetEnv(vm, **env, version:0x%x): env is NULL!", (unsigned int)version);
+         return JNI_EINVAL;
+     }
+-    *env = &jni;
+-    return JNI_OK;
++    /* Accept JNI_VERSION_1_2 (0x00010002, used by vox::DriverAndroid),
++       JNI_VERSION_1_4 (0x00010004), and JNI_VERSION_1_6 (0x00010006). */
++    switch (version) {
++        case JNI_VERSION_1_1:
++        case JNI_VERSION_1_2:
++        case JNI_VERSION_1_4:
++        case JNI_VERSION_1_6:
++            *env = &jni;
++            return JNI_OK;
++        default:
++            fjni_logv_warn("[JVM] GetEnv: unexpected version 0x%x, returning JNI_OK anyway", (unsigned int)version);
++            *env = &jni;
++            return JNI_OK;
++    }
+ }
+ 
+ jint AttachCurrentThreadAsDaemon(JavaVM* vm, JNIEnv** penv, void* thr_args) {
+@@ -301,6 +321,7 @@
+ 
+ jobject CallObjectMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallObjectMethod(env, 0x%x, %i)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jobject ret;
+     va_list args;
+@@ -313,16 +334,19 @@
+ 
+ jobject CallObjectMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallObjectMethodV(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodObjectCall(methodID, args);
+ }
+ 
+ jobject CallObjectMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallObjectMethodA(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodObjectCall(methodID, _AtoV(0, args));
+ }
+ 
+ jboolean CallBooleanMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallBooleanMethod(env, 0x%x, %i)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jboolean ret;
+     va_list args;
+@@ -335,16 +359,19 @@
+ 
+ jboolean CallBooleanMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallBooleanMethodV(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodBooleanCall(methodID, args);
+ }
+ 
+ jboolean CallBooleanMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallBooleanMethodA(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodBooleanCall(methodID, _AtoV(0, args));
+ }
+ 
+ jbyte CallByteMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallByteMethod(env, 0x%x, %i)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jbyte ret;
+     va_list args;
+@@ -357,16 +384,19 @@
+ 
+ jbyte CallByteMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallByteMethodV(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodByteCall(methodID, args);
+ }
+ 
+ jbyte CallByteMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallByteMethodA(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodByteCall(methodID, _AtoV(0, args));
+ }
+ 
+ jchar CallCharMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallCharMethod(env, 0x%x, %i)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jchar ret;
+     va_list args;
+@@ -379,16 +409,19 @@
+ 
+ jchar CallCharMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallCharMethodV(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodCharCall(methodID, args);
+ }
+ 
+ jchar CallCharMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallCharMethodA(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodCharCall(methodID, _AtoV(0, args));
+ }
+ 
+ jshort CallShortMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallShortMethod(env, 0x%x, %i)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jshort ret;
+     va_list args;
+@@ -401,16 +434,19 @@
+ 
+ jshort CallShortMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallShortMethodV(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodShortCall(methodID, args);
+ }
+ 
+ jshort CallShortMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallShortMethodA(env, 0x%x, %i, args)", (int)obj, (int)methodID);
++    fjni_cur_this = obj;
+     return methodShortCall(methodID, _AtoV(0, args));
+ }
+ 
+ jint CallIntMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallIntMethod(env, 0x%x, %i, ...)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jint ret;
+     va_list args;
+@@ -423,16 +459,19 @@
+ 
+ jint CallIntMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallIntMethodV(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     return methodIntCall(methodID, args);
+ }
+ 
+ jint CallIntMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallIntMethodA(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     return methodIntCall(methodID, _AtoV(0, args));
+ }
+ 
+ jlong CallLongMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallLongMethod(env, 0x%x, %i, ...)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jlong ret;
+     va_list args;
+@@ -445,16 +484,19 @@
+ 
+ jlong CallLongMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallLongMethodV(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     return methodLongCall(methodID, args);
+ }
+ 
+ jlong CallLongMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallLongMethodA(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     return methodLongCall(methodID, _AtoV(0, args));
+ }
+ 
+-jfloat CallFloatMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
++FJNI_AAPCS jfloat CallFloatMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallFloatMethod(env, 0x%x, %i, ...)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jfloat ret;
+     va_list args;
+@@ -465,18 +507,21 @@
+     return ret;
+ }
+ 
+-jfloat CallFloatMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
++FJNI_AAPCS jfloat CallFloatMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallFloatMethodV(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     return methodFloatCall(methodID, args);
+ }
+ 
+-jfloat CallFloatMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
++FJNI_AAPCS jfloat CallFloatMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallFloatMethodA(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     return methodFloatCall(methodID, _AtoV(0, args));
+ }
+ 
+-jdouble CallDoubleMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
++FJNI_AAPCS jdouble CallDoubleMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallDoubleMethod(env, 0x%x, %i, ...)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     jdouble ret;
+     va_list args;
+@@ -487,18 +532,21 @@
+     return ret;
+ }
+ 
+-jdouble CallDoubleMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
++FJNI_AAPCS jdouble CallDoubleMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallDoubleMethodV(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     return methodDoubleCall(methodID, args);
+ }
+ 
+-jdouble CallDoubleMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
++FJNI_AAPCS jdouble CallDoubleMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallDoubleMethodA(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     return methodDoubleCall(methodID, _AtoV(0, args));
+ }
+ 
+ void CallVoidMethod(JNIEnv* env, jobject obj, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallVoidMethod(env, 0x%x, %i, ...)", (int)obj, methodID);
++    fjni_cur_this = obj;
+ 
+     va_list args;
+     va_start(args, methodID);
+@@ -508,16 +556,19 @@
+ 
+ void CallVoidMethodV(JNIEnv* env, jobject obj, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallVoidMethodV(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     methodVoidCall(methodID, args);
+ }
+ 
+ void CallVoidMethodA(JNIEnv* env, jobject obj, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallVoidMethodA(env, 0x%x, %i, args)", (int)obj, methodID);
++    fjni_cur_this = obj;
+     methodVoidCall(methodID, _AtoV(0, args));
+ }
+ 
+ jobject CallNonvirtualObjectMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualObjectMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jobject ret;
+     va_list args;
+@@ -530,16 +581,19 @@
+ 
+ jobject CallNonvirtualObjectMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualObjectMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodObjectCall(methodID, args);
+ }
+ 
+ jobject CallNonvirtualObjectMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualObjectMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodObjectCall(methodID, _AtoV(0, args));
+ }
+ 
+ jboolean CallNonvirtualBooleanMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualBooleanMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jboolean ret;
+     va_list args;
+@@ -552,16 +606,19 @@
+ 
+ jboolean CallNonvirtualBooleanMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualBooleanMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodBooleanCall(methodID, args);
+ }
+ 
+ jboolean CallNonvirtualBooleanMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualBooleanMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodBooleanCall(methodID, _AtoV(0, args));
+ }
+ 
+ jbyte CallNonvirtualByteMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualByteMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jbyte ret;
+     va_list args;
+@@ -574,16 +631,19 @@
+ 
+ jbyte CallNonvirtualByteMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualByteMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodByteCall(methodID, args);
+ }
+ 
+ jbyte CallNonvirtualByteMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualByteMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodByteCall(methodID, _AtoV(0, args));
+ }
+ 
+ jchar CallNonvirtualCharMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualCharMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jchar ret;
+     va_list args;
+@@ -596,16 +656,19 @@
+ 
+ jchar CallNonvirtualCharMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualCharMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodCharCall(methodID, args);
+ }
+ 
+ jchar CallNonvirtualCharMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualCharMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodCharCall(methodID, _AtoV(0, args));
+ }
+ 
+ jshort CallNonvirtualShortMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualShortMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jshort ret;
+     va_list args;
+@@ -618,16 +681,19 @@
+ 
+ jshort CallNonvirtualShortMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualShortMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodShortCall(methodID, args);
+ }
+ 
+ jshort CallNonvirtualShortMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualShortMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodShortCall(methodID, _AtoV(0, args));
+ }
+ 
+ jint CallNonvirtualIntMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualIntMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jint ret;
+     va_list args;
+@@ -640,16 +706,19 @@
+ 
+ jint CallNonvirtualIntMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualIntMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodIntCall(methodID, args);
+ }
+ 
+ jint CallNonvirtualIntMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualIntMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodIntCall(methodID, _AtoV(0, args));
+ }
+ 
+ jlong CallNonvirtualLongMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualLongMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jlong ret;
+     va_list args;
+@@ -662,16 +731,19 @@
+ 
+ jlong CallNonvirtualLongMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualLongMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodLongCall(methodID, args);
+ }
+ 
+ jlong CallNonvirtualLongMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualLongMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodLongCall(methodID, _AtoV(0, args));
+ }
+ 
+-jfloat CallNonvirtualFloatMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
++FJNI_AAPCS jfloat CallNonvirtualFloatMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualFloatMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jfloat ret;
+     va_list args;
+@@ -682,18 +754,21 @@
+     return ret;
+ }
+ 
+-jfloat CallNonvirtualFloatMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
++FJNI_AAPCS jfloat CallNonvirtualFloatMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualFloatMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodFloatCall(methodID, args);
+ }
+ 
+-jfloat CallNonvirtualFloatMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
++FJNI_AAPCS jfloat CallNonvirtualFloatMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualFloatMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodFloatCall(methodID, _AtoV(0, args));
+ }
+ 
+-jdouble CallNonvirtualDoubleMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
++FJNI_AAPCS jdouble CallNonvirtualDoubleMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualDoubleMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     jdouble ret;
+     va_list args;
+@@ -704,18 +779,21 @@
+     return ret;
+ }
+ 
+-jdouble CallNonvirtualDoubleMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
++FJNI_AAPCS jdouble CallNonvirtualDoubleMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualDoubleMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodDoubleCall(methodID, args);
+ }
+ 
+-jdouble CallNonvirtualDoubleMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
++FJNI_AAPCS jdouble CallNonvirtualDoubleMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualDoubleMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     return methodDoubleCall(methodID, _AtoV(0, args));
+ }
+ 
+ void CallNonvirtualVoidMethod(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallNonvirtualVoidMethod(env, 0x%x, 0x%x, %i, ...)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+ 
+     va_list args;
+     va_start(args, methodID);
+@@ -725,11 +803,13 @@
+ 
+ void CallNonvirtualVoidMethodV(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualVoidMethodV(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     methodVoidCall(methodID, args);
+ }
+ 
+ void CallNonvirtualVoidMethodA(JNIEnv* env, jobject obj, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallNonvirtualVoidMethodA(env, 0x%x, 0x%x, %i, args)", (int)obj, (int)clazz, methodID);
++    fjni_cur_this = obj;
+     methodVoidCall(methodID, _AtoV(0, args));
+ }
+ 
+@@ -773,12 +853,12 @@
+     return getLongFieldValueById(fieldID);
+ }
+ 
+-jfloat GetFloatField(JNIEnv* env, jobject obj, jfieldID fieldID) {
++FJNI_AAPCS jfloat GetFloatField(JNIEnv* env, jobject obj, jfieldID fieldID) {
+     fjni_logv_dbg("[JNI] GetFloatField(env, 0x%x, %i)", (int)obj, fieldID);
+     return getFloatFieldValueById(fieldID);
+ }
+ 
+-jdouble GetDoubleField(JNIEnv* env, jobject obj, jfieldID fieldID) {
++FJNI_AAPCS jdouble GetDoubleField(JNIEnv* env, jobject obj, jfieldID fieldID) {
+     fjni_logv_dbg("[JNI] GetFloatField(env, 0x%x, %i)", (int)obj, fieldID);
+     return getDoubleFieldValueById(fieldID);
+ }
+@@ -818,12 +898,12 @@
+     setLongFieldValueById(fieldID, value);
+ }
+ 
+-void SetFloatField(JNIEnv* env, jobject obj, jfieldID fieldID, jfloat value) {
++FJNI_AAPCS void SetFloatField(JNIEnv* env, jobject obj, jfieldID fieldID, jfloat value) {
+     fjni_logv_dbg("[JNI] SetFloatField(env, 0x%x, %i, %f)", (int)obj, fieldID, value);
+     setFloatFieldValueById(fieldID, value);
+ }
+ 
+-void SetDoubleField(JNIEnv* env, jobject obj, jfieldID fieldID, jdouble value) {
++FJNI_AAPCS void SetDoubleField(JNIEnv* env, jobject obj, jfieldID fieldID, jdouble value) {
+     fjni_logv_dbg("[JNI] SetFloatField(env, 0x%x, %i, %i)", (int)obj, fieldID, value);
+     setDoubleFieldValueById(fieldID, value);
+ }
+@@ -1010,7 +1090,7 @@
+     return methodLongCall(methodID, _AtoV(0, args));
+ }
+ 
+-jfloat CallStaticFloatMethod(JNIEnv* env, jclass clazz, jmethodID methodID, ...) {
++FJNI_AAPCS jfloat CallStaticFloatMethod(JNIEnv* env, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallStaticFloatMethod(env, 0x%x, %i, ...)", (int)clazz, methodID);
+ 
+     jfloat ret;
+@@ -1022,17 +1102,17 @@
+     return ret;
+ }
+ 
+-jfloat CallStaticFloatMethodV(JNIEnv* env, jclass clazz, jmethodID methodID, va_list args) {
++FJNI_AAPCS jfloat CallStaticFloatMethodV(JNIEnv* env, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallStaticFloatMethodV(env, 0x%x, %i, args)", (int)clazz, methodID);
+     return methodFloatCall(methodID, args);
+ }
+ 
+-jfloat CallStaticFloatMethodA(JNIEnv* env, jclass clazz, jmethodID methodID, const jvalue* args) {
++FJNI_AAPCS jfloat CallStaticFloatMethodA(JNIEnv* env, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallStaticFloatMethodA(env, 0x%x, %i, args)", (int)clazz, (int)methodID);
+     return methodFloatCall(methodID, _AtoV(0, args));
+ }
+ 
+-jdouble CallStaticDoubleMethod(JNIEnv* env, jclass clazz, jmethodID methodID, ...) {
++FJNI_AAPCS jdouble CallStaticDoubleMethod(JNIEnv* env, jclass clazz, jmethodID methodID, ...) {
+     fjni_logv_dbg("[JNI] CallStaticDoubleMethod(env, 0x%x, %i, ...)", (int)clazz, methodID);
+ 
+     jdouble ret;
+@@ -1044,12 +1124,12 @@
+     return ret;
+ }
+ 
+-jdouble CallStaticDoubleMethodV(JNIEnv* env, jclass clazz, jmethodID methodID, va_list args) {
++FJNI_AAPCS jdouble CallStaticDoubleMethodV(JNIEnv* env, jclass clazz, jmethodID methodID, va_list args) {
+     fjni_logv_dbg("[JNI] CallStaticDoubleMethodV(env, 0x%x, %i, args)", (int)clazz, methodID);
+     return methodDoubleCall(methodID, args);
+ }
+ 
+-jdouble CallStaticDoubleMethodA(JNIEnv* env, jclass clazz, jmethodID methodID, const jvalue* args) {
++FJNI_AAPCS jdouble CallStaticDoubleMethodA(JNIEnv* env, jclass clazz, jmethodID methodID, const jvalue* args) {
+     fjni_logv_dbg("[JNI] CallStaticDoubleMethodA(env, 0x%x, %i, args)", (int)clazz, (int)methodID);
+     return methodDoubleCall(methodID, _AtoV(0, args));
+ }
+@@ -1113,12 +1193,12 @@
+     return getLongFieldValueById(fieldID);
+ }
+ 
+-jfloat GetStaticFloatField(JNIEnv* env, jclass clazz, jfieldID fieldID) {
++FJNI_AAPCS jfloat GetStaticFloatField(JNIEnv* env, jclass clazz, jfieldID fieldID) {
+     fjni_logv_dbg("[JNI] GetStaticFloatField(env, 0x%x, %i)", (int)clazz, fieldID);
+     return getFloatFieldValueById(fieldID);
+ }
+ 
+-jdouble GetStaticDoubleField(JNIEnv* env, jclass clazz, jfieldID fieldID) {
++FJNI_AAPCS jdouble GetStaticDoubleField(JNIEnv* env, jclass clazz, jfieldID fieldID) {
+     fjni_logv_dbg("[JNI] GetStaticDoubleField(env, 0x%x, %i)", (int)clazz, fieldID);
+     return getDoubleFieldValueById(fieldID);
+ }
+@@ -1158,12 +1238,12 @@
+     setLongFieldValueById(fieldID, value);
+ }
+ 
+-void SetStaticFloatField(JNIEnv* env, jclass clazz, jfieldID fieldID, jfloat value) {
++FJNI_AAPCS void SetStaticFloatField(JNIEnv* env, jclass clazz, jfieldID fieldID, jfloat value) {
+     fjni_logv_dbg("[JNI] SetStaticFloatField(env, 0x%x, %i, %f)", (int)clazz, fieldID, value);
+     setFloatFieldValueById(fieldID, value);
+ }
+ 
+-void SetStaticDoubleField(JNIEnv* env, jclass clazz, jfieldID fieldID, jdouble value) {
++FJNI_AAPCS void SetStaticDoubleField(JNIEnv* env, jclass clazz, jfieldID fieldID, jdouble value) {
+     fjni_logv_dbg("[JNI] SetStaticFloatField(env, 0x%x, %i, %i)", (int)clazz, fieldID, value);
+     setDoubleFieldValueById(fieldID, value);
+ }
+@@ -1736,7 +1816,7 @@
+         return;
+     }
+ 
+-    memcpy(buf, string->utf16 + (start * sizeof(jchar)), len * sizeof(jchar));
++    memcpy(buf, ((jchar *)string->utf16->array) + start, len * sizeof(jchar));
+ }
+ 
+ void GetStringUTFRegion(JNIEnv* env, jstring str, jsize start, jsize len, char* buf) {
+@@ -1759,7 +1839,7 @@
+         return;
+     }
+ 
+-    memcpy(buf, string->utf8 + start, len);
++    memcpy(buf, ((char *)string->utf8->array) + start, len);
+     buf[len] = '\0';
+ }
+ 
+@@ -1899,12 +1979,12 @@
+     _jni->CallLongMethod = CallLongMethod;
+     _jni->CallLongMethodV = CallLongMethodV;
+     _jni->CallLongMethodA = CallLongMethodA;
+-    _jni->CallFloatMethod = CallFloatMethod;
+-    _jni->CallFloatMethodV = CallFloatMethodV;
+-    _jni->CallFloatMethodA = CallFloatMethodA;
+-    _jni->CallDoubleMethod = CallDoubleMethod;
+-    _jni->CallDoubleMethodV = CallDoubleMethodV;
+-    _jni->CallDoubleMethodA = CallDoubleMethodA;
++    _jni->CallFloatMethod = (void *)(uintptr_t)CallFloatMethod;
++    _jni->CallFloatMethodV = (void *)(uintptr_t)CallFloatMethodV;
++    _jni->CallFloatMethodA = (void *)(uintptr_t)CallFloatMethodA;
++    _jni->CallDoubleMethod = (void *)(uintptr_t)CallDoubleMethod;
++    _jni->CallDoubleMethodV = (void *)(uintptr_t)CallDoubleMethodV;
++    _jni->CallDoubleMethodA = (void *)(uintptr_t)CallDoubleMethodA;
+     _jni->CallVoidMethod = CallVoidMethod;
+     _jni->CallVoidMethodV = CallVoidMethodV;
+     _jni->CallVoidMethodA = CallVoidMethodA;
+@@ -1929,12 +2009,12 @@
+     _jni->CallNonvirtualLongMethod = CallNonvirtualLongMethod;
+     _jni->CallNonvirtualLongMethodV = CallNonvirtualLongMethodV;
+     _jni->CallNonvirtualLongMethodA = CallNonvirtualLongMethodA;
+-    _jni->CallNonvirtualFloatMethod = CallNonvirtualFloatMethod;
+-    _jni->CallNonvirtualFloatMethodV = CallNonvirtualFloatMethodV;
+-    _jni->CallNonvirtualFloatMethodA = CallNonvirtualFloatMethodA;
+-    _jni->CallNonvirtualDoubleMethod = CallNonvirtualDoubleMethod;
+-    _jni->CallNonvirtualDoubleMethodV = CallNonvirtualDoubleMethodV;
+-    _jni->CallNonvirtualDoubleMethodA = CallNonvirtualDoubleMethodA;
++    _jni->CallNonvirtualFloatMethod = (void *)(uintptr_t)CallNonvirtualFloatMethod;
++    _jni->CallNonvirtualFloatMethodV = (void *)(uintptr_t)CallNonvirtualFloatMethodV;
++    _jni->CallNonvirtualFloatMethodA = (void *)(uintptr_t)CallNonvirtualFloatMethodA;
++    _jni->CallNonvirtualDoubleMethod = (void *)(uintptr_t)CallNonvirtualDoubleMethod;
++    _jni->CallNonvirtualDoubleMethodV = (void *)(uintptr_t)CallNonvirtualDoubleMethodV;
++    _jni->CallNonvirtualDoubleMethodA = (void *)(uintptr_t)CallNonvirtualDoubleMethodA;
+     _jni->CallNonvirtualVoidMethod = CallNonvirtualVoidMethod;
+     _jni->CallNonvirtualVoidMethodV = CallNonvirtualVoidMethodV;
+     _jni->CallNonvirtualVoidMethodA = CallNonvirtualVoidMethodA;
+@@ -1946,8 +2026,8 @@
+     _jni->GetShortField = GetShortField;
+     _jni->GetIntField = GetIntField;
+     _jni->GetLongField = GetLongField;
+-    _jni->GetFloatField = GetFloatField;
+-    _jni->GetDoubleField = GetDoubleField;
++    _jni->GetFloatField = (void *)(uintptr_t)GetFloatField;
++    _jni->GetDoubleField = (void *)(uintptr_t)GetDoubleField;
+     _jni->SetObjectField = SetObjectField;
+     _jni->SetBooleanField = SetBooleanField;
+     _jni->SetByteField = SetByteField;
+@@ -1955,8 +2035,8 @@
+     _jni->SetShortField = SetShortField;
+     _jni->SetIntField = SetIntField;
+     _jni->SetLongField = SetLongField;
+-    _jni->SetFloatField = SetFloatField;
+-    _jni->SetDoubleField = SetDoubleField;
++    _jni->SetFloatField = (void *)(uintptr_t)SetFloatField;
++    _jni->SetDoubleField = (void *)(uintptr_t)SetDoubleField;
+     _jni->GetStaticMethodID = GetStaticMethodID;
+     _jni->CallStaticObjectMethod = CallStaticObjectMethod;
+     _jni->CallStaticObjectMethodV = CallStaticObjectMethodV;
+@@ -1979,12 +2059,12 @@
+     _jni->CallStaticLongMethod = CallStaticLongMethod;
+     _jni->CallStaticLongMethodV = CallStaticLongMethodV;
+     _jni->CallStaticLongMethodA = CallStaticLongMethodA;
+-    _jni->CallStaticFloatMethod = CallStaticFloatMethod;
+-    _jni->CallStaticFloatMethodV = CallStaticFloatMethodV;
+-    _jni->CallStaticFloatMethodA = CallStaticFloatMethodA;
+-    _jni->CallStaticDoubleMethod = CallStaticDoubleMethod;
+-    _jni->CallStaticDoubleMethodV = CallStaticDoubleMethodV;
+-    _jni->CallStaticDoubleMethodA = CallStaticDoubleMethodA;
++    _jni->CallStaticFloatMethod = (void *)(uintptr_t)CallStaticFloatMethod;
++    _jni->CallStaticFloatMethodV = (void *)(uintptr_t)CallStaticFloatMethodV;
++    _jni->CallStaticFloatMethodA = (void *)(uintptr_t)CallStaticFloatMethodA;
++    _jni->CallStaticDoubleMethod = (void *)(uintptr_t)CallStaticDoubleMethod;
++    _jni->CallStaticDoubleMethodV = (void *)(uintptr_t)CallStaticDoubleMethodV;
++    _jni->CallStaticDoubleMethodA = (void *)(uintptr_t)CallStaticDoubleMethodA;
+     _jni->CallStaticVoidMethod = CallStaticVoidMethod;
+     _jni->CallStaticVoidMethodV = CallStaticVoidMethodV;
+     _jni->CallStaticVoidMethodA = CallStaticVoidMethodA;
+@@ -1996,8 +2076,8 @@
+     _jni->GetStaticShortField = GetStaticShortField;
+     _jni->GetStaticIntField = GetStaticIntField;
+     _jni->GetStaticLongField = GetStaticLongField;
+-    _jni->GetStaticFloatField = GetStaticFloatField;
+-    _jni->GetStaticDoubleField = GetStaticDoubleField;
++    _jni->GetStaticFloatField = (void *)(uintptr_t)GetStaticFloatField;
++    _jni->GetStaticDoubleField = (void *)(uintptr_t)GetStaticDoubleField;
+     _jni->SetStaticObjectField = SetStaticObjectField;
+     _jni->SetStaticBooleanField = SetStaticBooleanField;
+     _jni->SetStaticByteField = SetStaticByteField;
+@@ -2005,8 +2085,8 @@
+     _jni->SetStaticShortField = SetStaticShortField;
+     _jni->SetStaticIntField = SetStaticIntField;
+     _jni->SetStaticLongField = SetStaticLongField;
+-    _jni->SetStaticFloatField = SetStaticFloatField;
+-    _jni->SetStaticDoubleField = SetStaticDoubleField;
++    _jni->SetStaticFloatField = (void *)(uintptr_t)SetStaticFloatField;
++    _jni->SetStaticDoubleField = (void *)(uintptr_t)SetStaticDoubleField;
+     _jni->NewString = NewString;
+     _jni->GetStringLength = GetStringLength;
+     _jni->GetStringChars = GetStringChars;

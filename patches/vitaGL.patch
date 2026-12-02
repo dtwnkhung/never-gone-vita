@@ -1,0 +1,1296 @@
+diff --git a/source/custom_shaders.c b/source/custom_shaders.c
+index f5b5ccb..d61495e 100644
+--- a/source/custom_shaders.c
++++ b/source/custom_shaders.c
+@@ -22,6 +22,7 @@
+  */
+ 
+ #define _GNU_SOURCE
++#include <stdlib.h>
+ #include <string.h>
+ #include "shared.h"
+ #include "utils/glsl_utils.h"
+@@ -42,7 +43,7 @@ char vgl_file_cache_path[256];
+ #endif
+ 
+ #define MAX_CUSTOM_SHADERS 2048 // Maximum number of linkable custom shaders
+-#define MAX_CUSTOM_PROGRAMS 1024 // Maximum number of linkable custom programs
++#define MAX_CUSTOM_PROGRAMS 2048 // Maximum number of linkable custom programs
+ 
+ #define set_default_attrib_binding() \
+ 	uint32_t cnt = sceGxmProgramGetParameterCount(p->vshader->prog); \
+@@ -237,12 +238,34 @@ char vgl_file_cache_path[256];
+ 	}
+ #endif
+ 	
++/* WB_LAZY_GXM_REGISTER: defer sceGxmShaderPatcherRegisterProgram until first actual draw */
++static uint32_t wb_gxm_lazy_regs = 0;
++
++uint32_t vgl_wb_get_gxm_registered_count(void) {
++	return wb_gxm_lazy_regs;
++}
++
++static inline void wb_ensure_shader_registered(shader *s) {
++	if (s && s->prog && !s->id) {
++		int r = sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, s->prog, &s->id);
++#ifdef LOG_ERRORS
++		if (r) {
++			vgl_log("%s:%d %s: Program failed to register on sceGxm (%s).\n", __FILE__, __LINE__, __func__, get_gxm_error_literal(r));
++		}
++#endif
++		if (r == 0) {
++			wb_gxm_lazy_regs++;
++		}
++	}
++}
++
+ #ifdef HAVE_ACCURATE_MSAA
+ #define setup_frag_program() \
+ 	if ((p->blend_info.raw != blend_info.raw) || (is_fbo_float != p->is_fbo_float) || p->msaa_mode != VGL_ACTIVE_MSAA_MODE) { \
+ 		p->is_fbo_float = is_fbo_float; \
+ 		p->blend_info.raw = blend_info.raw; \
+ 		p->msaa_mode = VGL_ACTIVE_MSAA_MODE; \
++		wb_ensure_shader_registered(p->fshader); \
+ 		rebuild_frag_shader(p->fshader->id, &p->fprog, (SceGxmProgram *)p->vshader->prog, is_fbo_float ? SCE_GXM_OUTPUT_REGISTER_FORMAT_HALF4 : SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4); \
+ 	} \
+ 	sceGxmSetFragmentProgram(gxm_context, p->fprog);
+@@ -251,6 +274,7 @@ char vgl_file_cache_path[256];
+ 	if ((p->blend_info.raw != blend_info.raw) || (is_fbo_float != p->is_fbo_float)) { \
+ 		p->is_fbo_float = is_fbo_float; \
+ 		p->blend_info.raw = blend_info.raw; \
++		wb_ensure_shader_registered(p->fshader); \
+ 		rebuild_frag_shader(p->fshader->id, &p->fprog, (SceGxmProgram *)p->vshader->prog, is_fbo_float ? SCE_GXM_OUTPUT_REGISTER_FORMAT_HALF4 : SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4); \
+ 	} \
+ 	sceGxmSetFragmentProgram(gxm_context, p->fprog);
+@@ -429,7 +453,8 @@ typedef struct {
+ 	SceGxmVertexProgram *vprog;
+ } vertex_layout_cache_entry;
+ 
+-#define VERTEX_LAYOUT_CACHE_ENTRIES 4
++/* NG_VLC_16: Cocos2d-x uses 6-8 distinct shader/VAO vertex layouts per frame */
++#define VERTEX_LAYOUT_CACHE_ENTRIES 16
+ static uint32_t vertex_program_layout_current_ver = 0;
+ static vertex_layout_cache_entry vertex_layout_cache[VERTEX_LAYOUT_CACHE_ENTRIES] = {};
+ static uint8_t vertex_layout_cache_id = 0;
+@@ -541,9 +566,13 @@ static inline __attribute__((always_inline)) uniform *get_uniform_from_ptr(GLint
+ #endif
+ 
+ void release_shader(shader *s) {
+-	// Deallocating shader and unregistering it from sceGxmShaderPatcher
++	// Deallocating shader and unregistering it from sceGxmShaderPatcher (if lazily registered)
+ 	if (s->prog) {
+-		vglVertexProgramCacheInvalidate(s->id);
++		if (s->id) {
++			vglVertexProgramCacheInvalidate(s->id);
++			s->id = NULL;
++		}
++		vglFragmentProgramCacheInvalidateVertex(s->prog); /* NG_FRAG_PROG_CACHE */
+ 		vgl_free((void *)s->prog);
+ 		while (s->mat) {
+ 			matrix_uniform *m = (matrix_uniform *)s->mat->chain;
+@@ -745,24 +774,72 @@ void *serialize_shader(void *out, size_t *sz, shader *s, GLboolean save_bindings
+ 	return _out;
+ }
+ 
+-void unserialize_shader(void *in, size_t sz, shader *s, GLboolean load_bindings) {
++/* WB_SHADER_CACHE_VALIDATION: validate cached shader size, header bounds, and GXP\0 magic */
++GLboolean unserialize_shader(void *in, size_t sz, shader *s, GLboolean load_bindings) {
++	if (!in || sz < 8 || sz > (4 * 1024 * 1024)) {
++		return GL_FALSE;
++	}
+ 	uint8_t *buf = (uint8_t *)in;
++	uint8_t *end = buf + sz;
+ 	uint32_t matrix_uniforms_num;
++	if ((size_t)(end - buf) < sizeof(uint32_t)) {
++		return GL_FALSE;
++	}
+ 	vgl_fast_memcpy(&matrix_uniforms_num, buf, sizeof(uint32_t));
++	if (matrix_uniforms_num > 1024 || (size_t)(end - buf) < sizeof(uint32_t) * ((size_t)matrix_uniforms_num + 1)) {
++		return GL_FALSE;
++	}
+ 	buf += sizeof(uint32_t) * (matrix_uniforms_num + 1);
+ 	if (load_bindings) {
++		if ((size_t)(end - buf) < sizeof(binds_map)) {
++			return GL_FALSE;
++		}
+ 		vgl_fast_memcpy(&s->semantics, buf, sizeof(binds_map));
+ 		buf += sizeof(binds_map);
+ 	}
+ #ifdef HAVE_GLSL_TEXTURE_SIZE
+-	s->sized_samplers_num = *buf;
+-	buf++;
++	if ((size_t)(end - buf) < 1) {
++		return GL_FALSE;
++	}
++	uint8_t sized_samplers_num = *buf++;
++	if (sized_samplers_num > SCE_GXM_MAX_TEXTURE_UNITS ||
++	    (size_t)(end - buf) < sizeof(glsl_samplers_info) * sized_samplers_num) {
++		return GL_FALSE;
++	}
++	s->sized_samplers_num = sized_samplers_num;
+ 	if (s->sized_samplers_num) {
+ 		vgl_fast_memcpy(s->sized_samplers, buf, sizeof(glsl_samplers_info) * s->sized_samplers_num);
+ 		buf += sizeof(glsl_samplers_info) * s->sized_samplers_num;
+ 	}
+ #endif
++	if ((size_t)(end - buf) < 1) {
++		return GL_FALSE;
++	}
+ 	uint8_t blocks_num = *buf++;
++	uint8_t *scan = buf;
++	for (int i = 0; i < blocks_num; i++) {
++		if ((size_t)(end - scan) < 3) {
++			return GL_FALSE;
++		}
++		scan++;
++		const uint8_t *nul1 = (const uint8_t *)memchr(scan, 0, (size_t)(end - scan));
++		if (!nul1 || (size_t)(nul1 - scan) >= sizeof(((block_uniform *)0)->name)) {
++			return GL_FALSE;
++		}
++		scan = (uint8_t *)(nul1 + 1);
++		const uint8_t *nul2 = (const uint8_t *)memchr(scan, 0, (size_t)(end - scan));
++		if (!nul2 || (size_t)(nul2 - scan) >= sizeof(((block_uniform *)0)->block_name)) {
++			return GL_FALSE;
++		}
++		scan = (uint8_t *)(nul2 + 1);
++	}
++	size_t prog_sz = (size_t)(end - scan);
++	if (prog_sz <= 4 || prog_sz > (4 * 1024 * 1024)) {
++		return GL_FALSE;
++	}
++	if (scan[0] != 'G' || scan[1] != 'X' || scan[2] != 'P' || scan[3] != '\0') {
++		return GL_FALSE;
++	}
+ 	for (int i = 0; i < blocks_num; i++) {
+ 		block_uniform *b = (block_uniform *)vglMalloc(sizeof(block_uniform));
+ 		b->idx = *buf++;
+@@ -775,10 +852,20 @@ void unserialize_shader(void *in, size_t sz, shader *s, GLboolean load_bindings)
+ 		b->chain = s->unif_blk;
+ 		s->unif_blk = b;
+ 	}
+-	s->size = sz - ((uintptr_t)buf - (uintptr_t)in);
++	s->size = prog_sz;
+ 	s->prog = (SceGxmProgram *)vglMalloc(s->size);
++	if (!s->prog) {
++		s->size = 0;
++		return GL_FALSE;
++	}
+ 	vgl_fast_memcpy((SceGxmProgram *)s->prog, buf, s->size);
+-	sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, s->prog, &s->id);
++	if (sceGxmProgramCheck(s->prog) != SCE_OK || sceGxmProgramGetSize(s->prog) > s->size) {
++		vgl_free((void *)s->prog);
++		s->prog = NULL;
++		s->size = 0;
++		return GL_FALSE;
++	}
++	s->id = NULL;
+ 	s->unif_buf_size = sceGxmProgramGetDefaultUniformBufferSize(s->prog);
+ 	if (matrix_uniforms_num) {
+ 		uint32_t *_m = (uint32_t *)in + 1;
+@@ -790,7 +877,147 @@ void unserialize_shader(void *in, size_t sz, shader *s, GLboolean load_bindings)
+ 			s->mat = m;
+ 		}
+ 	}
++	return GL_TRUE;
++}
++
++/* WB_SHADER_CACHE_STATS: hit/miss/compile/relink counters and lazy shark init */
++typedef struct {
++	uint32_t hits;
++	uint32_t misses;
++	uint32_t compiles;
++	uint32_t compile_fails;
++	uint32_t corrupt_removed;
++	uint32_t relink_skipped;
++} wb_shader_cache_stats_t;
++
++static wb_shader_cache_stats_t wb_sc_stats = {0};
++
++void vgl_wb_get_shader_cache_stats(
++	uint32_t *hits, uint32_t *misses, uint32_t *compiles,
++	uint32_t *compile_fails, uint32_t *corrupt_removed,
++	uint32_t *relink_skipped, uint32_t *shark_online) {
++	if (hits) *hits = wb_sc_stats.hits;
++	if (misses) *misses = wb_sc_stats.misses;
++	if (compiles) *compiles = wb_sc_stats.compiles;
++	if (compile_fails) *compile_fails = wb_sc_stats.compile_fails;
++	if (corrupt_removed) *corrupt_removed = wb_sc_stats.corrupt_removed;
++	if (relink_skipped) *relink_skipped = wb_sc_stats.relink_skipped;
++	if (shark_online) *shark_online = is_shark_online ? 1u : 0u;
++}
++
++#ifdef HAVE_SHADER_CACHE
++/* NG_MEM_SHADER_CACHE: 64-entry (max 2 MiB) in-memory serialized .gxp cache in newlib heap */
++#define NG_MEM_SC_MAX       64
++#define NG_MEM_SC_MAX_BYTES (2u * 1024u * 1024u)
++#define NG_MEM_SC_ENTRY_MAX (512u * 1024u)
++
++typedef struct {
++	char      fname[256];
++	GLboolean has_bindings;
++	void     *data;
++	size_t    size;
++} ng_mem_sc_entry;
++
++static ng_mem_sc_entry ng_mem_sc[NG_MEM_SC_MAX];
++static uint32_t ng_mem_sc_next = 0;
++static size_t   ng_mem_sc_bytes = 0;
++
++static void *ng_mem_sc_lookup(const char *cache_fname, GLboolean load_bindings, size_t *out_sz) {
++	if (!cache_fname || !cache_fname[0]) return NULL;
++	for (uint32_t i = 0; i < NG_MEM_SC_MAX; i++) {
++		if (ng_mem_sc[i].data && ng_mem_sc[i].has_bindings == load_bindings &&
++		    strcmp(ng_mem_sc[i].fname, cache_fname) == 0) {
++			if (out_sz) *out_sz = ng_mem_sc[i].size;
++			return ng_mem_sc[i].data;
++		}
++	}
++	return NULL;
++}
++
++static void ng_mem_sc_store(const char *cache_fname, GLboolean has_bindings, const void *buf, size_t sz) {
++	if (!cache_fname || !cache_fname[0] || !buf || sz == 0 || sz > NG_MEM_SC_ENTRY_MAX) return;
++	if (strlen(cache_fname) >= sizeof(ng_mem_sc[0].fname)) return;
++	if (ng_mem_sc_lookup(cache_fname, has_bindings, NULL) != NULL) return;
++
++	while (ng_mem_sc_bytes + sz > NG_MEM_SC_MAX_BYTES) {
++		uint32_t idx = ng_mem_sc_next;
++		uint32_t scanned = 0;
++		while (!ng_mem_sc[idx].data && scanned < NG_MEM_SC_MAX) {
++			idx = (idx + 1u) & (NG_MEM_SC_MAX - 1u);
++			scanned++;
++		}
++		if (!ng_mem_sc[idx].data) break;
++		ng_mem_sc_bytes -= ng_mem_sc[idx].size;
++		free(ng_mem_sc[idx].data);
++		ng_mem_sc[idx].data = NULL;
++		ng_mem_sc[idx].size = 0;
++		ng_mem_sc[idx].fname[0] = '\0';
++		ng_mem_sc_next = (idx + 1u) & (NG_MEM_SC_MAX - 1u);
++	}
++
++	uint32_t slot = ng_mem_sc_next;
++	if (ng_mem_sc[slot].data) {
++		ng_mem_sc_bytes -= ng_mem_sc[slot].size;
++		free(ng_mem_sc[slot].data);
++		ng_mem_sc[slot].data = NULL;
++		ng_mem_sc[slot].size = 0;
++	}
++	void *copy = malloc(sz);
++	if (!copy) return;
++	sceClibMemcpy(copy, buf, sz);
++	snprintf(ng_mem_sc[slot].fname, sizeof(ng_mem_sc[slot].fname), "%s", cache_fname);
++	ng_mem_sc[slot].has_bindings = has_bindings;
++	ng_mem_sc[slot].data = copy;
++	ng_mem_sc[slot].size = sz;
++	ng_mem_sc_bytes += sz;
++	ng_mem_sc_next = (slot + 1u) & (NG_MEM_SC_MAX - 1u);
++}
++
++static GLboolean load_cached_shader(const char *cache_fname, shader *s, GLboolean load_bindings) {
++	size_t mem_sz = 0;
++	void *mem_buf = ng_mem_sc_lookup(cache_fname, load_bindings, &mem_sz);
++	if (mem_buf && unserialize_shader(mem_buf, mem_sz, s, load_bindings)) {
++		wb_sc_stats.hits++;
++		return GL_TRUE;
++	}
++	SceUID f = sceIoOpen(cache_fname, SCE_O_RDONLY, 0777);
++	if (f < 0) {
++		wb_sc_stats.misses++;
++		return GL_FALSE;
++	}
++	SceOff fsz = sceIoLseek(f, 0, SCE_SEEK_END);
++	sceIoLseek(f, 0, SCE_SEEK_SET);
++	if (fsz < 8 || fsz > (4 * 1024 * 1024)) {
++		sceIoClose(f);
++		sceIoRemove(cache_fname);
++		wb_sc_stats.corrupt_removed++;
++		wb_sc_stats.misses++;
++		vgl_log("load_cached_shader: removed invalid cache file %s (size=%lld)\n", cache_fname, (long long)fsz);
++		return GL_FALSE;
++	}
++	size_t sz = (size_t)fsz;
++	void *buf = vglMalloc(sz);
++	if (!buf) {
++		sceIoClose(f);
++		wb_sc_stats.misses++;
++		return GL_FALSE;
++	}
++	int rd = sceIoRead(f, buf, sz);
++	sceIoClose(f);
++	if (rd != (int)sz || !unserialize_shader(buf, sz, s, load_bindings)) {
++		vgl_free(buf);
++		sceIoRemove(cache_fname);
++		wb_sc_stats.corrupt_removed++;
++		wb_sc_stats.misses++;
++		vgl_log("load_cached_shader: removed corrupt cache file %s (rd=%d, sz=%u)\n", cache_fname, rd, (unsigned)sz);
++		return GL_FALSE;
++	}
++	ng_mem_sc_store(cache_fname, load_bindings, buf, sz);
++	vgl_free(buf);
++	wb_sc_stats.hits++;
++	return GL_TRUE;
+ }
++#endif
+ 
+ #ifdef HAVE_SHADER_CACHE
+ #define vgl_compile_shader(shd, sv) compile_shader(shd, sv, fname, fname_len)
+@@ -799,19 +1026,21 @@ static inline __attribute__((always_inline)) void compile_shader(shader *s, GLbo
+ #define vgl_compile_shader(shd, sv) compile_shader(shd, sv)
+ static inline __attribute__((always_inline)) void compile_shader(shader *s, GLboolean save_bindings) {
+ #endif
++	// Lazy runtime shader compiler initialization on cache miss only
++	if (!is_shark_online && !start_shader_compiler()) {
++		wb_sc_stats.compile_fails++;
++		SET_GL_ERROR(GL_INVALID_OPERATION)
++	}
++
+ 	// Compiling shader source
+ 	s->prog = shark_compile_shader_extended((const char *)s->source, &s->size, s->type == GL_FRAGMENT_SHADER ? SHARK_FRAGMENT_SHADER : SHARK_VERTEX_SHADER, compiler_opts, compiler_fastmath, compiler_fastprecision, compiler_fastint);
+ 	if (s->prog) {
++		wb_sc_stats.compiles++;
+ 		vgl_free(s->source);
+ 		s->source = NULL;
+ 		SceGxmProgram *res = (SceGxmProgram *)vglMalloc(s->size);
+ 		vgl_fast_memcpy((void *)res, (void *)s->prog, s->size);
+-		int r = sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, res, &s->id);
+-#ifdef LOG_ERRORS
+-		if (r) {
+-			vgl_log("%s:%d %s: Program failed to register on sceGxm (%s).\n", __FILE__, __LINE__, __func__, get_gxm_error_literal(r));
+-		}
+-#endif
++		s->id = NULL;
+ 		s->unif_buf_size = sceGxmProgramGetDefaultUniformBufferSize(res);
+ 		s->prog = res;
+ 		SceShaccCgCompileOutput *cout = (SceShaccCgCompileOutput *)shark_get_internal_compile_output();
+@@ -845,17 +1074,38 @@ static inline __attribute__((always_inline)) void compile_shader(shader *s, GLbo
+ 	shark_clear_output();
+ #ifdef HAVE_SHADER_CACHE
+ 	if (!s->prog) {
++		wb_sc_stats.compile_fails++;
+ 		return;
+ 	}
+-	cache_fname[fname_len - 21] = 0;
+-	sceIoMkdir(cache_fname, 0777);
+-	cache_fname[fname_len - 21] = '/';
+-	SceUID f = sceIoOpen(cache_fname, SCE_O_CREAT | SCE_O_WRONLY | SCE_O_TRUNC, 0777);
+-	size_t sz;
+-	void *buf = serialize_shader(NULL, &sz, s, save_bindings);
+-	sceIoWrite(f, buf, sz);
+-	sceIoClose(f);
+-	vgl_free(buf);
++	if (fname_len > 21) {
++		cache_fname[fname_len - 21] = 0;
++		sceIoMkdir(cache_fname, 0777);
++		cache_fname[fname_len - 21] = '/';
++	}
++	/* WB_ATOMIC_CACHE_WRITE: write .tmp then sceIoRename to avoid partial .gxp files */
++	char tmp_fname[272];
++	snprintf(tmp_fname, sizeof(tmp_fname), "%s.tmp", cache_fname);
++	SceUID f = sceIoOpen(tmp_fname, SCE_O_CREAT | SCE_O_WRONLY | SCE_O_TRUNC, 0777);
++	if (f >= 0) {
++		size_t sz;
++		void *buf = serialize_shader(NULL, &sz, s, save_bindings);
++		if (buf) {
++			ng_mem_sc_store(cache_fname, save_bindings, buf, sz);
++		}
++		int wr = buf ? sceIoWrite(f, buf, sz) : -1;
++		sceIoClose(f);
++		if (buf) {
++			vgl_free(buf);
++		}
++		if (wr == (int)sz) {
++			sceIoRemove(cache_fname);
++			if (sceIoRename(tmp_fname, cache_fname) < 0) {
++				sceIoRemove(tmp_fname);
++			}
++		} else {
++			sceIoRemove(tmp_fname);
++		}
++	}
+ #endif
+ }
+ 
+@@ -1096,6 +1346,7 @@ void _glMultiDrawArrays_CustomShadersIMPL(SceGxmPrimitiveType gxm_p, uint16_t *i
+ #endif
+ 
+ 	// Uploading new vertex program
++	wb_ensure_shader_registered(p->vshader);
+ 	patch_vertex_program(p->vshader->id, attributes, p->attr_num, streams, p->attr_num, &p->vprog);
+ #if defined(HAVE_VERTEX_LAYOUT_CACHE) && !defined(STRICT_DRAW_COMPLIANCE) && !defined(DRAW_SPEEDHACK)
+ 	vertex_layout_cache_insert(p, VERTEX_LAYOUT_MULTI_DRAW, 0, is_packed, GL_FALSE, attributes, streams);
+@@ -1381,6 +1632,7 @@ GLboolean _glDrawArrays_CustomShadersIMPL(GLint first, GLsizei count, GLboolean
+ #endif
+ 
+ 	// Uploading new vertex program
++	wb_ensure_shader_registered(p->vshader);
+ 	patch_vertex_program(p->vshader->id, attributes, p->attr_num, streams, p->attr_num, &p->vprog);
+ #if defined(HAVE_VERTEX_LAYOUT_CACHE) && !defined(STRICT_DRAW_COMPLIANCE) && !defined(DRAW_SPEEDHACK)
+ 	vertex_layout_cache_insert(p, VERTEX_LAYOUT_ARRAYS, layout_variant, is_packed, GL_FALSE, attributes, streams);
+@@ -1736,6 +1988,7 @@ GLboolean _glDrawElements_CustomShadersIMPL(uint16_t *idx_buf, GLsizei count, ui
+ #endif
+ 
+ 	// Uploading new vertex program
++	wb_ensure_shader_registered(p->vshader);
+ 	patch_vertex_program(p->vshader->id, attributes, p->attr_num, streams, p->attr_num, &p->vprog);
+ #if defined(HAVE_VERTEX_LAYOUT_CACHE) && !defined(STRICT_DRAW_COMPLIANCE) && !defined(DRAW_SPEEDHACK)
+ 	vertex_layout_cache_insert(p, VERTEX_LAYOUT_ELEMENTS, (uint8_t)index_type, is_packed, is_full_vbo, attributes, streams);
+@@ -2092,11 +2345,7 @@ void glShaderBinary(GLsizei count, const GLuint *handles, GLenum binaryFormat, c
+ void glCompileShader(GLuint handle) {
+ 	THREAD_SAFE()
+ 
+-	// If vitaShaRK is not enabled, we try to initialize it
+-	if (!is_shark_online && !start_shader_compiler()) {
+-		SET_GL_ERROR(GL_INVALID_OPERATION)
+-	}
+-	
++	// Lazy vitaShaRK init happens inside compile_shader() on cache miss only
+ 	// Grabbing passed shader
+ 	shader *s = shaders[handle - 1];
+ 	
+@@ -2110,17 +2359,9 @@ void glCompileShader(GLuint handle) {
+ 	uint64_t hash = XXH3_64bits(s->source, s->size);
+ 	uint8_t subdir_hash = hash >> 56;
+ 	int fname_len = sprintf(fname, "%s/%s/%02X/%016llX.gxp", vgl_shader_cache_path, s->type == GL_VERTEX_SHADER ? "v" : "f", subdir_hash, hash);
+-	SceUID f = sceIoOpen(fname, SCE_O_RDONLY, 0777);
+-	if (f >= 0) {
++	if (load_cached_shader(fname, s, GL_FALSE)) {
+ 		vgl_free(s->source);
+ 		s->source = NULL;
+-		size_t sz = sceIoLseek(f, 0, SCE_SEEK_END);
+-		sceIoLseek(f, 0, SCE_SEEK_SET);
+-		void *buf = vglMalloc(sz);
+-		sceIoRead(f, buf, sz);
+-		sceIoClose(f);
+-		unserialize_shader(buf, sz, s, GL_FALSE);
+-		vgl_free(buf);
+ 		return;
+ 	}
+ #endif
+@@ -2505,41 +2746,47 @@ void glLinkProgram(GLuint progr) {
+ 	}
+ #endif
+ 
++	// Handle re-linking BEFORE VGL_MODE_POSTPONED so we do not duplicate set_default_attrib_binding()
++	if (p->status == PROG_LINKED) {
++		if (p->glsl_attr_map) {
++			uint8_t prev_mode = glsl_sema_mode;
++			glsl_sema_mode = VGL_MODE_SHADER_PAIR;
++			for (int i = 0; i < p->num_glsl_attr; i++) {
++				glBindAttribLocation(progr, p->glsl_attr_map[i].idx, p->glsl_attr_map[i].name);
++			}
++			vgl_free(p->glsl_attr_map);
++			p->glsl_attr_map = NULL;
++			p->num_glsl_attr = 0;
++			glsl_sema_mode = prev_mode;
++		}
++		wb_sc_stats.relink_skipped++;
++		return;
++	}
++
+ 	// With VGL_MODE_POSTPONED we perform shaders translation+compilation and attributes binding prior actual program linking
+ 	if (glsl_sema_mode == VGL_MODE_POSTPONED && (p->vshader->is_glsl || p->fshader->is_glsl)) {
+ 		glsl_sema_mode = VGL_MODE_SHADER_PAIR;
+ #ifdef HAVE_SHADER_CACHE
+ 		char frag_fname[256], vert_fname[256];
+-		int fname_len;
+-		char *fname;
++		int vert_fname_len = 0, frag_fname_len = 0;
++		int fname_len = 0;
++		char *fname = NULL;
+ 		if (!p->vshader->prog) {
+ 			uint64_t hash = XXH3_64bits(p->vshader->source, p->vshader->size);
+ 			uint8_t subdir_hash = hash >> 56;
+-			fname_len = sprintf(vert_fname, "%s/v/%02X/%016llX.gxp", vgl_shader_cache_path, subdir_hash, hash);
+-			SceUID f = sceIoOpen(vert_fname, SCE_O_RDONLY, 0777);
+-			if (f >= 0) {
+-				size_t sz = sceIoLseek(f, 0, SCE_SEEK_END);
+-				sceIoLseek(f, 0, SCE_SEEK_SET);
+-				void *buf = vglMalloc(sz);
+-				sceIoRead(f, buf, sz);
+-				sceIoClose(f);
+-				unserialize_shader(buf, sz, p->vshader, GL_TRUE);
+-				vgl_free(buf);
++			vert_fname_len = sprintf(vert_fname, "%s/v/%02X/%016llX.gxp", vgl_shader_cache_path, subdir_hash, hash);
++			if (load_cached_shader(vert_fname, p->vshader, GL_TRUE)) {
++				vgl_free(p->vshader->source);
++				p->vshader->source = NULL;
+ 			}
+ 		}
+ 		if (!p->fshader->prog) {
+ 			uint64_t hash = XXH3_64bits(p->fshader->source, p->fshader->size);
+ 			uint8_t subdir_hash = hash >> 56;
+-			fname_len = sprintf(frag_fname, "%s/f/%02X/%016llX.gxp", vgl_shader_cache_path, subdir_hash, hash);
+-			SceUID f = sceIoOpen(frag_fname, SCE_O_RDONLY, 0777);
+-			if (f >= 0) {
+-				size_t sz = sceIoLseek(f, 0, SCE_SEEK_END);
+-				sceIoLseek(f, 0, SCE_SEEK_SET);
+-				void *buf = vglMalloc(sz);
+-				sceIoRead(f, buf, sz);
+-				sceIoClose(f);
+-				unserialize_shader(buf, sz, p->fshader, GL_TRUE);
+-				vgl_free(buf);
++			frag_fname_len = sprintf(frag_fname, "%s/f/%02X/%016llX.gxp", vgl_shader_cache_path, subdir_hash, hash);
++			if (load_cached_shader(frag_fname, p->fshader, GL_TRUE)) {
++				vgl_free(p->fshader->source);
++				p->fshader->source = NULL;
+ 			}
+ 		}
+ #endif
+@@ -2550,12 +2797,14 @@ void glLinkProgram(GLuint progr) {
+ 			if (!p->vshader->prog) {
+ #ifdef HAVE_SHADER_CACHE
+ 				fname = vert_fname;
++				fname_len = vert_fname_len;
+ #endif
+ 				vgl_compile_shader(p->vshader, GL_TRUE);
+ 			}
+ 			if (!p->fshader->prog) {
+ #ifdef HAVE_SHADER_CACHE
+ 				fname = frag_fname;
++				fname_len = frag_fname_len;
+ #endif
+ 				vgl_compile_shader(p->fshader, GL_TRUE);
+ 			}
+@@ -2577,14 +2826,10 @@ void glLinkProgram(GLuint progr) {
+ 			}
+ 			vgl_free(p->glsl_attr_map);
+ 			p->glsl_attr_map = NULL;
++			p->num_glsl_attr = 0;
+ 		}
+ 		glsl_sema_mode = VGL_MODE_POSTPONED;
+ 	}
+-
+-	if (p->status == PROG_LINKED) {
+-		vgl_log("%s:%d: %s: A program has been re-linked. vitaGL doesn't support re-linking, glitches may happen.\n", __FILE__, __LINE__, __func__);
+-		return;
+-	}
+ 	p->status = PROG_LINKED;
+ 	
+ 	// Set up uniform buffers
+@@ -2771,6 +3016,8 @@ void glLinkProgram(GLuint progr) {
+ #ifdef ENABLE_LEGACY_PIPELINE
+ 	// Creating fragment and vertex program via sceGxmShaderPatcher if using vgl* draw pipeline
+ 	if (p->attr_mode != VGL_ATTRIB_REGULAR) {
++		wb_ensure_shader_registered(p->vshader);
++		wb_ensure_shader_registered(p->fshader);
+ 		patch_vertex_program(p->vshader->id, p->attr, p->attr_num,
+ 			p->stream, p->attr_mode == VGL_ATTRIB_UNPACKED ? p->attr_num : 1, &p->vprog);
+ 		rebuild_frag_shader(p->fshader->id, &p->fprog, (SceGxmProgram *)p->vshader->prog, is_fbo_float ? SCE_GXM_OUTPUT_REGISTER_FORMAT_HALF4 : SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4);
+diff --git a/source/ffp.c b/source/ffp.c
+index f233fc0..6d9d485 100644
+--- a/source/ffp.c
++++ b/source/ffp.c
+@@ -1159,6 +1159,7 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+ 		if (frag_shader_cache_size < SHADER_CACHE_SIZE) {
+ 			frag_shader_cache_size++;
+ 		} else {
++			vglFragmentProgramCacheInvalidateId(frag_shader_cache[frag_shader_cache_idx].id); /* NG_FRAG_PROG_CACHE */
+ 			sceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, frag_shader_cache[frag_shader_cache_idx].id);
+ 			vgl_free(frag_shader_cache[frag_shader_cache_idx].prog);
+ 			if (frag_shader_cache[frag_shader_cache_idx].unif_buf) {
+diff --git a/source/get_info.c b/source/get_info.c
+index af446c1..2e54cd3 100644
+--- a/source/get_info.c
++++ b/source/get_info.c
+@@ -349,7 +349,7 @@ void glGetFloatv(GLenum pname, GLfloat *data) {
+ 		*data = 8;
+ 		break;
+ 	case GL_PACK_ALIGNMENT:
+-		*data = 1;
++		*data = pack_alignment;
+ 		break;
+ 	default:
+ 		SET_GL_ERROR_WITH_VALUE(GL_INVALID_ENUM, pname)
+@@ -414,7 +414,7 @@ void glGetDoublev(GLenum pname, GLdouble *data) {
+ 		*data = 8;
+ 		break;
+ 	case GL_PACK_ALIGNMENT:
+-		*data = 1;
++		*data = pack_alignment;
+ 		break;
+ 	default:
+ 		SET_GL_ERROR_WITH_VALUE(GL_INVALID_ENUM, pname)
+@@ -538,8 +538,9 @@ void glGetIntegerv(GLenum pname, GLint *data) {
+ 	case GL_UNPACK_ROW_LENGTH:
+ 		*data = unpack_row_len;
+ 		break;
++	/* WB_PIXEL_STORE_ALIGNMENT */
+ 	case GL_UNPACK_ALIGNMENT:
+-		*data = 1;
++		*data = unpack_alignment;
+ 		break;
+ 	case GL_ARRAY_BUFFER_BINDING:
+ 		*data = vertex_array_unit;
+@@ -711,7 +712,7 @@ void glGetIntegerv(GLenum pname, GLint *data) {
+ 		*data = TEXTURE_COORDS_NUM;
+ 		break;
+ 	case GL_PACK_ALIGNMENT:
+-		*data = 1;
++		*data = pack_alignment;
+ 		break;
+ 	case GL_ACTIVE_TEXTURE:
+ 		*data = GL_TEXTURE0 + server_texture_unit;
+diff --git a/source/gxm.c b/source/gxm.c
+index 9b5c002..1484a58 100644
+--- a/source/gxm.c
++++ b/source/gxm.c
+@@ -361,6 +361,12 @@ GLboolean start_shader_compiler(void) {
+ #endif
+ 	}
+ 
++#if defined(HAVE_SHARK_LOG) || defined(LOG_ERRORS)
++	if (is_shark_online) {
++		shark_install_log_cb(shark_log_cb);
++		shark_set_warnings_level(SHARK_WARN_HIGH);
++	}
++#endif
+ 	return is_shark_online;
+ }
+ 
+@@ -386,13 +392,7 @@ void init_gxm(void) {
+ 	sceRazorGpuCaptureEnableSalvage("ux0:data/vitagl_gpucrash.sgx");
+ #endif
+ 
+-	// Initializing runtime shader compiler
+-	if (start_shader_compiler()) {
+-#if defined(HAVE_SHARK_LOG) || defined(LOG_ERRORS)
+-		shark_install_log_cb(shark_log_cb);
+-		shark_set_warnings_level(SHARK_WARN_HIGH);
+-#endif
+-	}
++	/* WB_LAZY_SHARK_INIT: defer start_shader_compiler() until first shader cache miss */
+ 
+ #ifndef HAVE_SINGLE_THREADED_GC
+ 	// Initializing garbage collector
+diff --git a/source/shared.h b/source/shared.h
+index 29880e3..89d5162 100644
+--- a/source/shared.h
++++ b/source/shared.h
+@@ -466,7 +466,7 @@ static inline __attribute__((always_inline)) void patch_vertex_program(SceGxmSha
+ #endif
+ }
+ static inline __attribute__((always_inline)) void patch_fragment_program(SceGxmShaderPatcherId id, SceGxmOutputRegisterFormat fmt, SceGxmMultisampleMode msaa_mode, const SceGxmBlendInfo *blend_cfg, const SceGxmProgram *vertex_link, SceGxmFragmentProgram **prog) {
+-	int r = sceGxmShaderPatcherCreateFragmentProgram(gxm_shader_patcher, id, fmt, msaa_mode, blend_cfg, vertex_link, prog);
++	int r = vglCreateFragmentProgram(id, fmt, msaa_mode, blend_cfg, vertex_link, prog); /* NG_FRAG_PROG_CACHE */
+ #ifdef LOG_ERRORS
+ 	if (r) {
+ 		vgl_log("Fragment shader patching failed (%s) on shader 0x%X.\n", get_gxm_error_literal(r), id);
+@@ -1108,6 +1108,9 @@ extern int8_t server_texture_unit; // Current in use server side texture unit
+ extern int8_t client_texture_unit; // Current in use client side texture unit
+ extern void *color_table; // Current in-use color table
+ extern int unpack_row_len; // Current setting for GL_UNPACK_ROW_LENGTH
++/* WB_PIXEL_STORE_ALIGNMENT */
++extern int unpack_alignment; // Current setting for GL_UNPACK_ALIGNMENT
++extern int pack_alignment; // Current setting for GL_PACK_ALIGNMENT
+ 
+ // Matrices
+ extern matrix4x4 *matrix; // Current in-use matrix mode
+diff --git a/source/textures.c b/source/textures.c
+index 37e36b1..ceeebda 100644
+--- a/source/textures.c
++++ b/source/textures.c
+@@ -80,6 +80,71 @@ sampler *samplers[COMBINED_TEXTURE_IMAGE_UNITS_NUM] = {NULL}; // Sampler objects
+ void *color_table = NULL; // Current in-use color table
+ int8_t server_texture_unit = 0; // Current in use server side texture unit
+ int unpack_row_len = 0; // Current setting for GL_UNPACK_ROW_LENGTH
++/* WB_PIXEL_STORE_ALIGNMENT */
++int unpack_alignment = 4; // Current setting for GL_UNPACK_ALIGNMENT
++int pack_alignment = 4; // Current setting for GL_PACK_ALIGNMENT
++
++/* WB_MIP_DXT_RGBA8888: convert & edge-clamp-pad any mip level (0 or >=1) to POT RGBA8888 for dxt_compress() */
++static void *wb_prepare_dxt_rgba8888(
++	const void *src_data, int width, int height, uint8_t data_bpp,
++	uint32_t (*read_cb)(void *), int *out_pot_w, int *out_pot_h) {
++	int pot_w = 1;
++	int pot_h = 1;
++	while (pot_w < width) {
++		pot_w <<= 1;
++	}
++	while (pot_h < height) {
++		pot_h <<= 1;
++	}
++	*out_pot_w = pot_w;
++	*out_pot_h = pot_h;
++	if (!src_data || width <= 0 || height <= 0) {
++		return NULL;
++	}
++	if ((uintptr_t)read_cb == (uintptr_t)read_rgba8888 && pot_w == width && pot_h == height) {
++		return (void *)src_data;
++	}
++	uint32_t *target_data = (uint32_t *)vglMalloc((size_t)pot_w * (size_t)pot_h * 4u);
++	if (!target_data) {
++		return NULL;
++	}
++	if ((uintptr_t)read_cb != (uintptr_t)read_rgba8888) {
++		const uint8_t *src = (const uint8_t *)src_data;
++		for (int y = 0; y < height; y++) {
++			uint32_t *row_dst = &target_data[y * pot_w];
++			for (int x = 0; x < width; x++) {
++				uint32_t clr = read_cb((void *)src);
++				write_rgba8888_inlined(&row_dst[x], clr);
++				src += data_bpp;
++			}
++			if (pot_w > width) {
++				uint32_t edge = row_dst[width - 1];
++				for (int x = width; x < pot_w; x++) {
++					row_dst[x] = edge;
++				}
++			}
++		}
++	} else {
++		const uint32_t *src = (const uint32_t *)src_data;
++		for (int y = 0; y < height; y++) {
++			uint32_t *row_dst = &target_data[y * pot_w];
++			vgl_fast_memcpy(row_dst, &src[y * width], (size_t)width * 4u);
++			if (pot_w > width) {
++				uint32_t edge = row_dst[width - 1];
++				for (int x = width; x < pot_w; x++) {
++					row_dst[x] = edge;
++				}
++			}
++		}
++	}
++	if (pot_h > height) {
++		const uint32_t *last_row = &target_data[(height - 1) * pot_w];
++		for (int y = height; y < pot_h; y++) {
++			vgl_fast_memcpy(&target_data[y * pot_w], last_row, (size_t)pot_w * 4u);
++		}
++	}
++	return target_data;
++}
+ 
+ static inline __attribute__((always_inline)) void _glTexParameterx(texture *tex, GLenum target, GLenum pname, GLfixed param) {
+ 	switch (target) {
+@@ -900,60 +965,23 @@ static inline __attribute__((always_inline)) void _glTexImage2D_FlatIMPL(texture
+ 
+ 	// Allocating texture/mipmaps depending on user call
+ 	tex->format = tex_format;
+-	if (level == 0) {
+-		if (tex->write_cb) {
++	if (tex->write_cb) {
++		if (level == 0) {
+ 			gpu_alloc_texture(width, height, tex_format, data, tex, data_bpp, read_cb, tex->write_cb, fast_store);
+ 		} else {
+-			// FIXME: NPOT textures are not supported in dxt_compress for now so we make the texture POT prior runtime compressing it
+-			int pot_w = 1;
+-			int pot_h = 1;
+-			while (pot_w < width) {
+-				pot_w = pot_w << 1;
+-			}
+-			while (pot_h < height) {
+-				pot_h = pot_h << 1;
+-			}
+-						
+-			// stb_dxt expects input as RGBA8888, so we convert input texture if necessary
+-			void *target_data = (void *)data;
+-			if ((uintptr_t)read_cb != (uintptr_t)read_rgba8888) {
+-				target_data = vglMalloc(pot_w * pot_h * 4);
+-				if (data) {
+-					uint8_t *src = (uint8_t *)data;
+-					uint32_t *dst = target_data;
+-					for (int y = 0; y < height; y++) {
+-						for (int x = 0; x < width; x++) {
+-							uint32_t clr = read_cb(src);
+-							write_rgba8888_inlined(dst++, clr);
+-							src += data_bpp;
+-						}
+-						dst = &dst[pot_w - width];
+-					}
+-				}
+-			} else if (pot_w != width || pot_h != height) {
+-				target_data = vglMalloc(pot_w * pot_h * 4);
+-				if (data) {
+-					uint32_t *src = (uint32_t *)data;
+-					uint32_t *dst = target_data;
+-					for (int y = 0; y < height; y++) {
+-						vgl_fast_memcpy(&dst[pot_w * y], &src[width * y], width * 4);
+-					}
+-				}
+-			}
+-			
+-			gpu_alloc_compressed_texture(level, pot_w, pot_h, tex_format, 0, target_data, tex, data_bpp, GL_TRUE);
+-			
+-			// If we needed a temp memory for input data, we likely needed to turn our texture into pot, so we patch back original texture size into sceGxm descriptor
+-			if (target_data != data) {
+-				vgl_free(target_data);
+-				sceGxmTextureSetWidth(&tex->gxm_tex, width);
+-				sceGxmTextureSetHeight(&tex->gxm_tex, height);
+-			}
++			gpu_alloc_mipmaps(level, tex);
+ 		}
+-	} else if (tex->write_cb) {
+-		gpu_alloc_mipmaps(level, tex);
+ 	} else {
+-		gpu_alloc_compressed_texture(level, width, height, tex_format, 0, data, tex, data_bpp, GL_TRUE);
++		int pot_w = 1, pot_h = 1;
++		void *target_data = wb_prepare_dxt_rgba8888(data, width, height, data_bpp, read_cb, &pot_w, &pot_h);
++		gpu_alloc_compressed_texture(level, pot_w, pot_h, tex_format, 0, target_data, tex, data_bpp, GL_TRUE);
++		if (target_data && target_data != data) {
++			vgl_free(target_data);
++		}
++		if (level == 0 && (pot_w != width || pot_h != height)) {
++			sceGxmTextureSetWidth(&tex->gxm_tex, width);
++			sceGxmTextureSetHeight(&tex->gxm_tex, height);
++		}
+ 	}
+ 
+ 	// Setting texture parameters
+@@ -1284,7 +1312,8 @@ static inline __attribute__((always_inline)) void _glTexSubImage2D(texture *tex,
+ 		if (fast_store) { // Internal format and input format are the same, we can take advantage of this
+ 			uint8_t *data = (uint8_t *)pixels;
+ 			uint32_t line_size = width * bpp;
+-			uint32_t src_stride = (unpack_row_len ? unpack_row_len : width) * bpp;
++			uint32_t raw_stride = (unpack_row_len ? unpack_row_len : width) * bpp;
++			uint32_t src_stride = (unpack_alignment > 1) ? ((raw_stride + (uint32_t)unpack_alignment - 1u) & ~((uint32_t)unpack_alignment - 1u)) : raw_stride;
+ 			if (xoffset == 0 && src_stride == mip_w * bpp && src_stride == mip_stride) {
+ 				vgl_fast_memcpy(ptr, data, line_size * height);
+ 			} else {
+@@ -1296,18 +1325,16 @@ static inline __attribute__((always_inline)) void _glTexSubImage2D(texture *tex,
+ 			}
+ 		} else { // Executing texture modification via callbacks
+ 			uint8_t *ptr_line = ptr;
+-			uint8_t *data = (uint8_t *)pixels;
++			uint32_t raw_stride = (unpack_row_len ? unpack_row_len : width) * data_bpp;
++			uint32_t src_stride = (unpack_alignment > 1) ? ((raw_stride + (uint32_t)unpack_alignment - 1u) & ~((uint32_t)unpack_alignment - 1u)) : raw_stride;
+ 			for (int i = 0; i < height; i++) {
++				uint8_t *data = (uint8_t *)pixels + (size_t)i * src_stride;
+ 				for (int j = 0; j < width; j++) {
+ 					uint32_t clr = read_cb((uint8_t *)data);
+ 					write_cb(ptr, clr);
+ 					data += data_bpp;
+ 					ptr += bpp;
+ 				}
+-				if (unpack_row_len) {
+-					data = (uint8_t *)pixels + unpack_row_len * data_bpp;
+-					pixels = data;
+-				}
+ 				ptr = ptr_line + mip_stride;
+ 				ptr_line = ptr;
+ 			}
+@@ -1642,73 +1669,39 @@ void _glCompressedTexImage2D(texture *tex, GLenum target, GLint level, GLenum in
+ 			}
+ #endif
+ 			if (non_native_format) {
+-				if (level == 0) {
+-					if (read_cb) {
+-						// FIXME: NPOT textures are not supported in dxt_compress for now so we make the texture POT prior runtime compressing it
+-						int pot_w = 1;
+-						int pot_h = 1;
+-						while (pot_w < width) {
+-							pot_w = pot_w << 1;
+-						}
+-						while (pot_h < height) {
+-							pot_h = pot_h << 1;
+-						}
+-						
+-						// stb_dxt expects input as RGBA8888, so we convert input texture if necessary
+-						void *target_data = decompressed_data;
+-						if ((uintptr_t)read_cb != (uintptr_t)read_rgba8888) {
+-							target_data = vglMalloc(pot_w * pot_h * 4);
+-							uint8_t *src = (uint8_t *)decompressed_data;
+-							uint32_t *dst = target_data;
+-							for (int y = 0; y < height; y++) {
+-								for (int x = 0; x < width; x++) {
+-									uint32_t clr = read_cb(src);
+-									write_rgba8888_inlined(dst++, clr);
+-									src += data_bpp;
+-								}
+-								dst = &dst[pot_w - width];
+-							}
+-						} else if (pot_w != width || pot_h != height) {
+-							target_data = vglMalloc(pot_w * pot_h * 4);
+-							uint32_t *src = (uint32_t *)decompressed_data;
+-							uint32_t *dst = target_data;
+-							for (int y = 0; y < height; y++) {
+-								vgl_fast_memcpy(&dst[pot_w * y], &src[width * y], width * 4);
+-							}
+-						}
+-						
+-						if (target == GL_TEXTURE_2D) {
+-							gpu_alloc_compressed_texture(level, pot_w, pot_h, tex_format, 0, target_data, tex, data_bpp, GL_TRUE);
+-						} else {
+-							gpu_alloc_compressed_cube_texture(pot_w, pot_h, tex_format, 0, target_data, tex, data_bpp, GL_TRUE, target - GL_TEXTURE_CUBE_MAP_POSITIVE_X);
+-						}
+-
+-						// If we needed a temp memory for input data, we likely needed to turn our texture into pot, so we patch back original texture size into sceGxm descriptor
+-						if (target_data != decompressed_data) {
+-							vgl_free(target_data);
+-							sceGxmTextureSetWidth(&tex->gxm_tex, width);
+-							sceGxmTextureSetHeight(&tex->gxm_tex, height);
+-						}
++				if (read_cb) {
++					int pot_w = 1, pot_h = 1;
++					void *src_in = data ? decompressed_data : NULL;
++					void *target_data = wb_prepare_dxt_rgba8888(src_in, width, height, data_bpp, read_cb, &pot_w, &pot_h);
++					if (target == GL_TEXTURE_2D || level > 0) {
++						gpu_alloc_compressed_texture(level, pot_w, pot_h, tex_format, 0, target_data, tex, data_bpp, GL_TRUE);
+ 					} else {
+-						if (target == GL_TEXTURE_2D) {
+-							gpu_alloc_texture(width, height, tex_format, decompressed_data, tex, data_bpp, NULL, NULL, GL_TRUE);
+-						} else {
+-							SceGxmTransferFormat trans_fmt;
+-							switch (tex_format) {
+-							case SCE_GXM_TEXTURE_FORMAT_U8U8U8_BGR:
+-								trans_fmt = SCE_GXM_TRANSFER_FORMAT_U8U8U8_BGR;
+-								break;
+-							case SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ARGB:
+-							case SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR:
+-							default:
+-								trans_fmt = SCE_GXM_TRANSFER_FORMAT_U8U8U8U8_ABGR;
+-								break;
+-							}
+-							gpu_alloc_cube_texture(width, height, tex_format, trans_fmt, decompressed_data, tex, data_bpp, target - GL_TEXTURE_CUBE_MAP_POSITIVE_X);	
++						gpu_alloc_compressed_cube_texture(pot_w, pot_h, tex_format, 0, target_data, tex, data_bpp, GL_TRUE, target - GL_TEXTURE_CUBE_MAP_POSITIVE_X);
++					}
++					if (target_data && target_data != decompressed_data) {
++						vgl_free(target_data);
++					}
++					if (level == 0 && (pot_w != width || pot_h != height)) {
++						sceGxmTextureSetWidth(&tex->gxm_tex, width);
++						sceGxmTextureSetHeight(&tex->gxm_tex, height);
++					}
++				} else if (level == 0) {
++					if (target == GL_TEXTURE_2D) {
++						gpu_alloc_texture(width, height, tex_format, decompressed_data, tex, data_bpp, NULL, NULL, GL_TRUE);
++					} else {
++						SceGxmTransferFormat trans_fmt;
++						switch (tex_format) {
++						case SCE_GXM_TEXTURE_FORMAT_U8U8U8_BGR:
++							trans_fmt = SCE_GXM_TRANSFER_FORMAT_U8U8U8_BGR;
++							break;
++						case SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ARGB:
++						case SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR:
++						default:
++							trans_fmt = SCE_GXM_TRANSFER_FORMAT_U8U8U8U8_ABGR;
++							break;
+ 						}
++						gpu_alloc_cube_texture(width, height, tex_format, trans_fmt, decompressed_data, tex, data_bpp, target - GL_TEXTURE_CUBE_MAP_POSITIVE_X);
+ 					}
+-				} else if (read_cb) {
+-					gpu_alloc_compressed_texture(level, width, height, tex_format, 0, decompressed_data, tex, data_bpp, GL_TRUE);
+ 				} else {
+ 					gpu_alloc_mipmaps(level, tex);
+ 				}
+@@ -1756,6 +1749,18 @@ void glPixelStorei(GLenum pname, GLint param) {
+ 	case GL_UNPACK_ROW_LENGTH:
+ 		unpack_row_len = param;
+ 		break;
++	case GL_UNPACK_ALIGNMENT:
++		if (param != 1 && param != 2 && param != 4 && param != 8) {
++			SET_GL_ERROR_WITH_VALUE(GL_INVALID_VALUE, param)
++		}
++		unpack_alignment = param;
++		break;
++	case GL_PACK_ALIGNMENT:
++		if (param != 1 && param != 2 && param != 4 && param != 8) {
++			SET_GL_ERROR_WITH_VALUE(GL_INVALID_VALUE, param)
++		}
++		pack_alignment = param;
++		break;
+ 	default:
+ 		SET_GL_ERROR_WITH_VALUE(GL_INVALID_ENUM, pname)
+ 	}
+diff --git a/source/utils/glsl_utils.c b/source/utils/glsl_utils.c
+index d031b47..b08cd79 100644
+--- a/source/utils/glsl_utils.c
++++ b/source/utils/glsl_utils.c
+@@ -1693,8 +1693,8 @@ void glsl_translator_process(shader *s) {
+ 	if (glsl_sema_mode == VGL_MODE_SHADER_PAIR) {
+ 		glsl_is_first_shader = !glsl_is_first_shader;
+ 		if (glsl_is_first_shader) {
+-			vgl_memset(glsl_bindings_map.texcoord_used, GL_FALSE, sizeof(GLboolean) * MAX_CG_TEXCOORD_ID);
+-			vgl_memset(glsl_bindings_map.color_used, GL_FALSE, sizeof(GLboolean) * MAX_CG_COLOR_ID);
++			/* WB_GLSL_BINDINGS_ZERO: zero entire binds_map (names + flags) for deterministic cache serialization */
++			vgl_memset(&glsl_bindings_map, 0, sizeof(binds_map));
+ 		}
+ 	}
+ 	s->size = strlen(s->source);
+diff --git a/source/utils/gpu_utils.c b/source/utils/gpu_utils.c
+index db05300..2ce1e24 100644
+--- a/source/utils/gpu_utils.c
++++ b/source/utils/gpu_utils.c
+@@ -65,27 +65,55 @@ static inline __attribute__((always_inline)) void d2xy_morton(uint64_t d, uint64
+ 	*y = morton_1(d >> 1);
+ }
+ 
+-static inline __attribute__((always_inline)) void extract_block(const uint8_t *src, int width, uint8_t *block) {
++/* WB_DXT_COMPRESS_SUB4X4: bounds-clamped 4x4 block extraction + >=1 block for sub-4x4/non-square mips */
++static inline __attribute__((always_inline)) void extract_block_clamped(const uint8_t *src, int w, int h, int bx, int by, uint8_t *block) {
++	if (bx + 4 <= w && by + 4 <= h) {
++		const uint8_t *row = src + ((size_t)by * (size_t)w + (size_t)bx) * 4u;
++		for (int j = 0; j < 4; j++) {
++			vgl_fast_memcpy(&block[j * 16], row, 16);
++			row += (size_t)w * 4u;
++		}
++		return;
++	}
+ 	for (int j = 0; j < 4; j++) {
+-		vgl_fast_memcpy(&block[j * 4 * 4], src, 16);
+-		src += width * 4;
++		int sy = by + j;
++		if (sy >= h) {
++			sy = h - 1;
++		}
++		for (int i = 0; i < 4; i++) {
++			int sx = bx + i;
++			if (sx >= w) {
++				sx = w - 1;
++			}
++			const uint8_t *px = src + ((size_t)sy * (size_t)w + (size_t)sx) * 4u;
++			uint8_t *dst_px = &block[(j * 4 + i) * 4];
++			dst_px[0] = px[0];
++			dst_px[1] = px[1];
++			dst_px[2] = px[2];
++			dst_px[3] = px[3];
++		}
+ 	}
+ }
+ 
+ void dxt_compress(uint8_t *dst, uint8_t *src, int w, int h, int isdxt5) {
++	if (w <= 0 || h <= 0) {
++		return;
++	}
+ 	uint8_t block[64];
+-	int s = MAX(w, h);
+-	uint32_t num_blocks = (s * s) / 16;
++	uint32_t bw = (uint32_t)((w + 3) / 4);
++	uint32_t bh = (uint32_t)((h + 3) / 4);
++	uint32_t bs = nearest_po2(MAX(bw, bh));
++	uint32_t num_blocks = bs * bs;
+ 	uint64_t d, offs_x, offs_y;
+ 	for (d = 0; d < num_blocks; d++) {
+ 		d2xy_morton(d, &offs_x, &offs_y);
+-		if (offs_x * 4 >= h) {
++		if (offs_x >= bh) {
+ 			continue;
+ 		}
+-		if (offs_y * 4 >= w) {
++		if (offs_y >= bw) {
+ 			continue;
+ 		}
+-		extract_block(src + offs_y * 16 + offs_x * w * 16, w, block);
++		extract_block_clamped(src, w, h, (int)(offs_y * 4), (int)(offs_x * 4), block);
+ 		stb_compress_dxt_block(dst, block, isdxt5, fast_texture_compression ? STB_DXT_NORMAL : STB_DXT_HIGHQUAL);
+ 		dst += isdxt5 ? 16 : 8;
+ 	}
+diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
+index b667a6f..28ed749 100644
+--- a/source/utils/gxm_utils.c
++++ b/source/utils/gxm_utils.c
+@@ -216,7 +216,134 @@ int vglCreateVertexProgram(SceGxmShaderPatcherId id, const SceGxmVertexAttribute
+ 	return r;
+ }
+ 
++/* NG_FRAG_PROG_CACHE: 64-set x 4-way SceGxmFragmentProgram cache + MRU fast path */
++#define FRAG_PROGRAM_CACHE_WAYS 4
++#define FRAG_PROGRAM_CACHE_SETS 64
++
++typedef struct {
++	SceGxmShaderPatcherId id;
++	const SceGxmProgram *vertex_link;
++	uint32_t fmt;
++	uint32_t msaa_mode;
++	uint32_t has_blend;
++	SceGxmBlendInfo blend_info;
++} frag_program_cache_key;
++
++typedef struct {
++	uint64_t hash;
++	frag_program_cache_key key;
++	SceGxmFragmentProgram *prog;
++} frag_program_cache_entry;
++
++static frag_program_cache_entry frag_program_cache[FRAG_PROGRAM_CACHE_SETS][FRAG_PROGRAM_CACHE_WAYS] = {};
++static frag_program_cache_key frag_program_cache_mru_key = {};
++static SceGxmFragmentProgram *frag_program_cache_mru_prog = NULL;
++static GLboolean frag_program_cache_mru_valid = GL_FALSE;
++static uint8_t frag_program_cache_next[FRAG_PROGRAM_CACHE_SETS] = {};
++
++static inline __attribute__((always_inline)) GLboolean frag_program_keys_equal(const frag_program_cache_key *a, const frag_program_cache_key *b) {
++	return a->id == b->id &&
++		a->vertex_link == b->vertex_link &&
++		a->fmt == b->fmt &&
++		a->msaa_mode == b->msaa_mode &&
++		a->has_blend == b->has_blend &&
++		sceClibMemcmp(&a->blend_info, &b->blend_info, sizeof(SceGxmBlendInfo)) == 0;
++}
++
++int vglCreateFragmentProgram(SceGxmShaderPatcherId id, SceGxmOutputRegisterFormat fmt, SceGxmMultisampleMode msaa_mode, const SceGxmBlendInfo *blend_cfg, const SceGxmProgram *vertex_link, SceGxmFragmentProgram **prog) {
++	frag_program_cache_key k;
++	sceClibMemset(&k, 0, sizeof(k));
++	k.id = id;
++	k.vertex_link = vertex_link;
++	k.fmt = (uint32_t)fmt;
++	k.msaa_mode = (uint32_t)msaa_mode;
++	if (blend_cfg) {
++		k.has_blend = 1;
++		sceClibMemcpy(&k.blend_info, blend_cfg, sizeof(SceGxmBlendInfo));
++	}
++
++	if (frag_program_cache_mru_valid && frag_program_keys_equal(&frag_program_cache_mru_key, &k)) {
++		*prog = frag_program_cache_mru_prog;
++		return 0;
++	}
++
++	uint64_t hash = XXH3_64bits(&k, sizeof(k));
++	uint32_t set = (uint32_t)(hash ^ (hash >> 32)) & (FRAG_PROGRAM_CACHE_SETS - 1);
++	frag_program_cache_entry *entries = frag_program_cache[set];
++	for (uint32_t i = 0; i < FRAG_PROGRAM_CACHE_WAYS; i++) {
++		if (entries[i].key.id == id && entries[i].hash == hash && frag_program_keys_equal(&entries[i].key, &k)) {
++			*prog = entries[i].prog;
++			frag_program_cache_mru_key = k;
++			frag_program_cache_mru_prog = *prog;
++			frag_program_cache_mru_valid = GL_TRUE;
++			return 0;
++		}
++	}
++
++	int r = sceGxmShaderPatcherCreateFragmentProgram(gxm_shader_patcher, id, fmt, msaa_mode, blend_cfg, vertex_link, prog);
++	if (!r) {
++		uint32_t slot = FRAG_PROGRAM_CACHE_WAYS;
++		for (uint32_t i = 0; i < FRAG_PROGRAM_CACHE_WAYS; i++) {
++			if (!entries[i].key.id) {
++				slot = i;
++				break;
++			}
++		}
++		if (slot == FRAG_PROGRAM_CACHE_WAYS) {
++			slot = frag_program_cache_next[set];
++		}
++		entries[slot].hash = hash;
++		entries[slot].key = k;
++		entries[slot].prog = *prog;
++		frag_program_cache_next[set] = (slot + 1) & (FRAG_PROGRAM_CACHE_WAYS - 1);
++		frag_program_cache_mru_key = k;
++		frag_program_cache_mru_prog = *prog;
++		frag_program_cache_mru_valid = GL_TRUE;
++	}
++	return r;
++}
++
++void vglFragmentProgramCacheReset(void) {
++	sceClibMemset(frag_program_cache, 0, sizeof(frag_program_cache));
++	sceClibMemset(&frag_program_cache_mru_key, 0, sizeof(frag_program_cache_mru_key));
++	frag_program_cache_mru_prog = NULL;
++	frag_program_cache_mru_valid = GL_FALSE;
++	sceClibMemset(frag_program_cache_next, 0, sizeof(frag_program_cache_next));
++}
++
++void vglFragmentProgramCacheInvalidateId(SceGxmShaderPatcherId id) {
++	if (frag_program_cache_mru_valid && frag_program_cache_mru_key.id == id) {
++		frag_program_cache_mru_valid = GL_FALSE;
++		frag_program_cache_mru_prog = NULL;
++	}
++	for (uint32_t set = 0; set < FRAG_PROGRAM_CACHE_SETS; set++) {
++		for (uint32_t way = 0; way < FRAG_PROGRAM_CACHE_WAYS; way++) {
++			if (frag_program_cache[set][way].key.id == id) {
++				sceClibMemset(&frag_program_cache[set][way], 0, sizeof(frag_program_cache[set][way]));
++			}
++		}
++	}
++}
++
++void vglFragmentProgramCacheInvalidateVertex(const SceGxmProgram *vertex_link) {
++	if (!vertex_link) {
++		return;
++	}
++	if (frag_program_cache_mru_valid && frag_program_cache_mru_key.vertex_link == vertex_link) {
++		frag_program_cache_mru_valid = GL_FALSE;
++		frag_program_cache_mru_prog = NULL;
++	}
++	for (uint32_t set = 0; set < FRAG_PROGRAM_CACHE_SETS; set++) {
++		for (uint32_t way = 0; way < FRAG_PROGRAM_CACHE_WAYS; way++) {
++			if (frag_program_cache[set][way].key.vertex_link == vertex_link) {
++				sceClibMemset(&frag_program_cache[set][way], 0, sizeof(frag_program_cache[set][way]));
++			}
++		}
++	}
++}
++
+ void vglVertexProgramCacheReset(void) {
++	vglFragmentProgramCacheReset();
+ 	sceClibMemset(vertex_program_cache, 0, sizeof(vertex_program_cache));
+ 	sceClibMemset(&vertex_program_cache_mru, 0, sizeof(vertex_program_cache_mru));
+ 	sceClibMemset(&vertex_program_cache_last, 0, sizeof(vertex_program_cache_last));
+@@ -241,6 +368,7 @@ void vglVertexProgramCacheInvalidate(SceGxmShaderPatcherId id) {
+ 			}
+ 		}
+ 	}
++	vglFragmentProgramCacheInvalidateId(id);
+ 	sceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, id);
+ }
+ 
+diff --git a/source/utils/gxm_utils.h b/source/utils/gxm_utils.h
+index 2447bb8..35786fb 100644
+--- a/source/utils/gxm_utils.h
++++ b/source/utils/gxm_utils.h
+@@ -55,6 +55,12 @@ int vglCreateVertexProgram(SceGxmShaderPatcherId id, const SceGxmVertexAttribute
+ void vglVertexProgramCacheReset(void);
+ void vglVertexProgramCacheInvalidate(SceGxmShaderPatcherId id);
+ 
++/* NG_FRAG_PROG_CACHE: set-associative cache for patched SceGxmFragmentProgram */
++int vglCreateFragmentProgram(SceGxmShaderPatcherId id, SceGxmOutputRegisterFormat fmt, SceGxmMultisampleMode msaa_mode, const SceGxmBlendInfo *blend_cfg, const SceGxmProgram *vertex_link, SceGxmFragmentProgram **prog);
++void vglFragmentProgramCacheReset(void);
++void vglFragmentProgramCacheInvalidateId(SceGxmShaderPatcherId id);
++void vglFragmentProgramCacheInvalidateVertex(const SceGxmProgram *vertex_link);
++
+ void vglSetUniformData(uint8_t *uniformBuffer, const SceGxmParameterType t, const int offset, const uint32_t count, const uint32_t componentCount, const void *sourceData, const SceGxmParameterType input_type);
+ 
+ static inline __attribute__((always_inline)) void vglRestoreFragmentUniformBuffer(void) {
+@@ -126,9 +132,11 @@ static inline __attribute__((always_inline)) void vglSetTexLodBias(SceGxmTexture
+ 	SceGxmTextureInternal *tex = (SceGxmTextureInternal *)texture;
+ 	tex->control_words[0] = tex->control_words[0] & 0xF81FFFFF | (bias << 21);
+ }
++/* WB_MIPMAP_COUNT_ZERO: count==0 encodes 0 (1 level) rather than ((0-1)&0xF)=15 (16 levels) */
+ static inline __attribute__((always_inline)) void vglSetTexMipmapCount(SceGxmTexture *texture, uint32_t count) {
+ 	SceGxmTextureInternal *tex = (SceGxmTextureInternal *)texture;
+-	tex->control_words[0] = tex->control_words[0] & 0xFFE1FFFF | (((count - 1) & 0xF) << 17);
++	uint32_t hw_mips = count ? ((count - 1) & 0xF) : 0;
++	tex->control_words[0] = (tex->control_words[0] & 0xFFE1FFFF) | (hw_mips << 17);
+ }
+ static inline __attribute__((always_inline)) void vglSetTexGammaMode(SceGxmTexture *texture, SceGxmTextureGammaMode mode) {
+ 	SceGxmTextureInternal *tex = (SceGxmTextureInternal *)texture;
+@@ -140,21 +148,24 @@ static inline __attribute__((always_inline)) void vglSetTexPalette(SceGxmTexture
+ }
+ static inline __attribute__((always_inline)) void vglInitLinearTexture(SceGxmTexture *texture, const void *data, SceGxmTextureFormat texFormat, unsigned int width, unsigned int height, unsigned int mipCount) {
+ 	SceGxmTextureInternal *tex = (SceGxmTextureInternal *)texture;
+-	tex->control_words[0] = ((mipCount - 1) & 0xF) << 17 | 0x3E00090 | texFormat & 0x80000000;
++	uint32_t hw_mips = mipCount ? ((mipCount - 1) & 0xF) : 0;
++	tex->control_words[0] = (hw_mips << 17) | 0x3E00090 | (texFormat & 0x80000000);
+ 	tex->control_words[1] = (height - 1) | 0x60000000 | ((width - 1) << 12) | texFormat & 0x1F000000;
+ 	tex->control_words[2] = (uint32_t)data & 0xFFFFFFFC;
+ 	tex->control_words[3] = ((texFormat & 0x7000) << 16) | 0x80000000;
+ }
+ static inline __attribute__((always_inline)) void vglInitCubeTexture(SceGxmTexture *texture, const void *data, SceGxmTextureFormat texFormat, unsigned int width, unsigned int height, unsigned int mipCount) {
+ 	SceGxmTextureInternal *tex = (SceGxmTextureInternal *)texture;
+-	tex->control_words[0] = ((mipCount - 1) & 0xF) << 17 | 0x3E00090 | texFormat & 0x80000000;
++	uint32_t hw_mips = mipCount ? ((mipCount - 1) & 0xF) : 0;
++	tex->control_words[0] = (hw_mips << 17) | 0x3E00090 | (texFormat & 0x80000000);
+ 	tex->control_words[1] = (31 - __builtin_clz(height)) | 0x40000000 | ((31 - __builtin_clz(width)) << 16) | texFormat & 0x1F000000;
+ 	tex->control_words[2] = (uint32_t)data & 0xFFFFFFFC;
+ 	tex->control_words[3] = ((texFormat & 0x7000) << 16) | 0x80000000;
+ }
+ static inline __attribute__((always_inline)) void vglInitSwizzledTexture(SceGxmTexture *texture, const void *data, SceGxmTextureFormat texFormat, unsigned int width, unsigned int height, unsigned int mipCount) {
+ 	SceGxmTextureInternal *tex = (SceGxmTextureInternal *)texture;
+-	tex->control_words[0] = ((mipCount - 1) & 0xF) << 17 | 0x3E00090 | texFormat & 0x80000000;
++	uint32_t hw_mips = mipCount ? ((mipCount - 1) & 0xF) : 0;
++	tex->control_words[0] = (hw_mips << 17) | 0x3E00090 | (texFormat & 0x80000000);
+ 	tex->control_words[1] = (height - 1) | 0xA0000000 | ((width - 1) << 12) | texFormat & 0x1F000000;
+ 	tex->control_words[2] = (uint32_t)data & 0xFFFFFFFC;
+ 	tex->control_words[3] = ((texFormat & 0x7000) << 16) | 0x80000000;
+diff --git a/source/vgl.c b/source/vgl.c
+index 779c095..2018e9f 100644
+--- a/source/vgl.c
++++ b/source/vgl.c
+@@ -235,7 +235,9 @@ GLboolean vglInitWithCustomSizes(int pool_size, int width, int height, int ram_p
+ 	}
+ 	sceIoMkdir(shader_cache_root, 0777);
+ 	sprintf(vgl_shader_cache_path, "%s/v%d", shader_cache_root, SHADER_CACHE_MAGIC);
+-	if (!sceIoMkdir(vgl_shader_cache_path, 0777)) {
++	/* WB_SHADER_CACHE_DIRS: always ensure v/ and f/ exist even when v<N> already exists */
++	sceIoMkdir(vgl_shader_cache_path, 0777);
++	{
+ 		int fname_len = sprintf(fname, "%s/v", vgl_shader_cache_path);
+ 		sceIoMkdir(fname, 0777);
+ 		fname[fname_len - 1] = 'f';

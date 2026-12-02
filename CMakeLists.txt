@@ -89,7 +89,7 @@ add_executable(${PROJECT_NAME} ${NG_SOURCES})
 target_include_directories(${PROJECT_NAME} PRIVATE
   ${CMAKE_SOURCE_DIR}/src
   ${CMAKE_SOURCE_DIR}/third_party/falso_jni
-  ${CMAKE_SOURCE_DIR}/third_party/kubridge_inc
+  ${CMAKE_SOURCE_DIR}/third_party/kubridge
   ${CMAKE_SOURCE_DIR}/third_party/vitaGL/source
   ${CMAKE_SOURCE_DIR}/third_party/stb
   ${CMAKE_SOURCE_DIR}/third_party/dr_libs

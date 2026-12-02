@@ -4,10 +4,10 @@
 - **Target APK:** `../Never_gone/never-gone-1.0.9.apk` (`653,819,390 B`, SHA-256 `aa696923a2f1cbdffcaff11e11b292d4055ba13df9950e1ccb5d71c50a03125d`, `com.hippiegame.nevergone` v1.0.9)
 - **Excluded Mod Artifacts:** `libRMS.so` (`546,268 B`) and `classes2.dex` (5play mod wrapper) — verified completely independent of `libcocos2dcpp.so`; **NOT extracted, NOT loaded**.
 - **Detailed M0 Sub-Reports:**
-  - [M0_ELF_IMPORTS.md](file:///Users/<redacted>/Projects/P_V/game_port/never_gone_vita/analysis/M0_ELF_IMPORTS.md)
-  - [JNI_SURFACE.md](file:///Users/<redacted>/Projects/P_V/game_port/never_gone_vita/analysis/JNI_SURFACE.md)
-  - [M0_SYSTEMS.md](file:///Users/<redacted>/Projects/P_V/game_port/never_gone_vita/analysis/M0_SYSTEMS.md)
-  - [M0_ASSETS_RAM.md](file:///Users/<redacted>/Projects/P_V/game_port/never_gone_vita/analysis/M0_ASSETS_RAM.md)
+  - [M0_ELF_IMPORTS.md](M0_ELF_IMPORTS.md)
+  - [JNI_SURFACE.md](JNI_SURFACE.md)
+  - [M0_SYSTEMS.md](M0_SYSTEMS.md)
+  - [M0_ASSETS_RAM.md](M0_ASSETS_RAM.md)
 
 ---
 

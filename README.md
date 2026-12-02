@@ -4,7 +4,7 @@ Bản port **Never Gone** (Android v1.0.9, `com.hippiegame.nevergone` — Cocos2
 
 > **1.0.0-alpha:** Đã được tác giả kiểm thử trên PS Vita thật; chưa xác minh toàn bộ trò chơi và có thể còn lỗi. Xem các giới hạn và danh sách kiểm thử bên dưới.
 
-> **Miễn trừ trách nhiệm**: Kho mã này **không** chứa tệp nhị phân trò chơi, tài nguyên bản quyền hay dữ liệu từ APK gốc. Người dùng cần tự cung cấp tệp APK hợp pháp của **Never Gone v1.0.9** để trích xuất và chuẩn bị dữ liệu.
+> **Miễn trừ trách nhiệm**: Kho mã này không chứa APK, thư viện nhị phân hoặc dữ liệu trò chơi trích xuất từ APK gốc. Thư mục `analysis/verify/` có ảnh chụp màn hình trò chơi để ghi nhận kiểm thử. Người dùng cần tự cung cấp tệp APK hợp pháp của **Never Gone v1.0.9** để trích xuất và chuẩn bị dữ liệu.
 
 ---
 
@@ -104,12 +104,12 @@ ux0:data/nevergone/
 
 ### 4.1. Công cụ cần có
 
-- **VitaSDK** (`export VITASDK=~/vitasdk`, `export PATH="$VITASDK/bin:$PATH"`)
+- **VitaSDK** (`export VITASDK=~/vitasdk`, `export PATH="$VITASDK/bin:$PATH"`) với các thư viện liên kết được liệt kê trong `CMakeLists.txt` (bao gồm vitaShaRK và SceShaccCgExt). Quy trình đã được thử với VitaSDK hiện có, chưa kiểm chứng trên bản cài VitaSDK hoàn toàn mới.
 - **CMake** `>= 3.16`, `make`, **Python 3** (chỉ dùng stdlib), `curl`, `git`
 
 ### 4.2. Dựng phụ thuộc cục bộ (`tools/setup_deps.sh`)
 
-Script dựng cục bộ trong `third_party/` và `build_third_party/`, không chạy `make install` vào `~/vitasdk`. **Lưu ý:** bản hiện tại cần `third_party/kubridge_inc` có sẵn hoặc bản sao trong một repo lân cận; script chưa tự tải thư mục này khi clone mới. Các phụ thuộc tải từ nhánh mặc định chưa được ghim phiên bản, vì vậy build từ bản clone sạch chưa được xác minh:
+Script tải các phiên bản phụ thuộc đã ghim, áp dụng bản vá trong `patches/` và dựng cục bộ trong `third_party/` và `build_third_party/`; không chạy `make install` vào `~/vitasdk`. Cần kết nối Internet cho lần chạy đầu. Nếu đã có thư mục phụ thuộc từ script cũ, hãy đổi tên hoặc di chuyển các thư mục `third_party/kubridge`, `third_party/vitaGL` và `third_party/falso_jni` trước khi chạy:
 
 - Dựng `build_third_party/kubridge/stubs/libkubridge_stub.a`.
 - Dựng `libvitaGL.a` với shader cache, vertex layout cache và các bản vá cục bộ; `NG_VGL_SAFE_DRAW=1` bật chế độ safe draw, `NG_VGL_DEBUG=1` bật log debug.
@@ -230,3 +230,7 @@ Bản port đã được tác giả thử trên Vita thật. Các mục dưới 
 - [ ] **Boot ấm (có shader cache)**: Thoát bằng `SELECT+START` rồi mở lại — xác nhận thời gian vào game nhanh hơn rõ rệt và giữ nguyên dữ liệu lưu (`DMG_01.sData`, `prefs.kv`, `localstorage.kv`).
 - [ ] **Âm thanh & điều khiển**: Kiểm tra nhạc nền + hiệu ứng âm thanh qua loa/tai nghe không rè/đứt tiếng; kiểm tra đủ cụm nút chiến đấu (`Left Stick`/D-pad, `□`/`○`/`×`/`△`, `L`/`R`, `START`/`SELECT`, `SELECT+L` HUD, Front Touch).
 - [ ] **Sleep / Resume & độ ổn định dài hạn**: Đưa máy vào chế độ ngủ giữa màn chơi rồi bật lại (xác nhận `fd_fix.skprx` giữ đọc OBB bình thường không crash); chơi liên tục qua nhiều màn/boss theo dõi FPS và VRAM/RAM qua HUD `SELECT+L`.
+
+## Giấy phép
+
+Mã của dự án được phát hành theo [MIT License](LICENSE), với các thành phần bên thứ ba và điều kiện riêng liệt kê tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Trò chơi gốc và dữ liệu của trò chơi không thuộc giấy phép này.

@@ -1,37 +1,31 @@
 # Never Gone — PS Vita Port (`NVGN00001`)
 
-Bản port **Never Gone** (Android v1.0.9, `com.hippiegame.nevergone` — Cocos2d-x 2.x + Lua 5.2.3 + FFmpeg) lên máy **PlayStation Vita** theo kiến trúc native Android SO loader (`kubridge` + `vitaGL` + `FalsoJNI`).
+A PlayStation Vita port of **Never Gone** for Android v1.0.9 (`com.hippiegame.nevergone`, built with Cocos2d-x 2.x, Lua 5.2.3, and FFmpeg). It uses a native Android shared-library loader with `kubridge`, `vitaGL`, and `FalsoJNI`.
 
-> **1.0.0-alpha:** Đã được tác giả kiểm thử trên PS Vita thật; chưa xác minh toàn bộ trò chơi và có thể còn lỗi. Xem các giới hạn và danh sách kiểm thử bên dưới.
+> **1.0.0-alpha:** The author has tested the port on a physical PS Vita. The entire game has not been verified, and bugs may remain. See the known limitations and hardware checklist below.
 
-> **Miễn trừ trách nhiệm**: Kho mã này không chứa APK, thư viện nhị phân hoặc dữ liệu trò chơi trích xuất từ APK gốc. Ảnh chụp trò chơi không được phân phối trong repo công khai. Người dùng cần tự cung cấp tệp APK hợp pháp của **Never Gone v1.0.9** để trích xuất và chuẩn bị dữ liệu.
+> **Game data required:** This repository does not contain the original APK, game libraries, or game data extracted from the APK. Game screenshots are not distributed in the public repository. You must supply a legally obtained **Never Gone v1.0.9** APK and prepare its data yourself.
 
----
+## 1. Overview
 
-## 1. Tổng quan dự án
+- **Title ID / version:** `NVGN00001` / `01.00` (port release `1.0.0-alpha`); extended memory mode `ATTRIBUTE2=12`.
+- **Vita data directory:** `ux0:data/nevergone/`.
+- **Offline play:** The original `NG_Single_Korea` edition is an offline single-player game. Network and Google Play in-app billing calls fail safely rather than hanging the game.
+- **Original game files:** The preparation tool does not extract, copy, or load the third-party mod-wrapper components `libRMS.so` and `classes2.dex`. It retains the original `libffmpeg.so` and `libcocos2dcpp.so` binaries and verifies their SHA-256 hashes. The loader checks the exact four-byte preimage before applying 66 Linux ARM kernel helper patches (`__kuser_memory_barrier` / `__kuser_cmpxchg`); see [PATCHES.md](PATCHES.md).
+- **Game assets:** `assets/obb0` is repacked into `main.9.com.hippiegame.nevergone.obb` with uncompressed (`STORED`), 4 KB-aligned entries. The port reads it through a virtual filesystem instead of extracting thousands of individual files to the memory card.
 
-- **Title ID / Phiên bản**: `NVGN00001` / `01.00` (bản port `1.0.0-alpha`) (`Never Gone`, chế độ bộ nhớ mở rộng `ATTRIBUTE2=12`).
-- **Thư mục dữ liệu trên PS Vita**: `ux0:data/nevergone/`.
-- **Chế độ hoạt động**: Bản gốc `NG_Single_Korea` là bản chơi đơn **offline hoàn toàn** (không yêu cầu quyền `INTERNET`). Các lệnh gọi mạng / Google Play IAB được trả về thất bại nhanh an toàn (không treo game).
-- **An toàn & sạch mã nguồn gốc**:
-  - Tuyệt đối **không** trích xuất, không sao chép và không nạp `libRMS.so` hoặc `classes2.dex` (thành phần mod wrapper bên thứ ba).
-  - Không viết lại logic game hay Lua; chỉ giữ nguyên nhị phân gốc `libffmpeg.so` và `libcocos2dcpp.so` (khóa SHA-256) cùng 66 bản vá con trỏ helper nhân Linux ARM (`__kuser_memory_barrier` / `__kuser_cmpxchg`, kiểm tra exact 4-byte preimage trước khi ghi — xem [PATCHES.md](PATCHES.md)).
-  - Toàn bộ tài nguyên trong `assets/obb0` được đóng gói lại thành tệp OBB **100% `STORED` (không nén), căn lề 4 KB** (`main.9.com.hippiegame.nevergone.obb`), phục vụ trực tiếp qua hệ thống tệp ảo trong bộ nhớ mà không cần giải nén 8.141 tệp rời lên thẻ nhớ FAT32.
+## 2. Vita requirements
 
----
+To run on a physical **PS Vita or PS TV** with HENkaku / Ensō on firmware 3.60 or 3.65+, install:
 
-## 2. Yêu cầu trên PS Vita & Plugin bắt buộc
-
-Để chạy trên **PS Vita / PS TV thật** (HENkaku / Ensō FW 3.60 / 3.65+), cần cài đủ các thành phần sau:
-
-| Thành phần | Vị trí cài đặt | Mục đích |
+| Component | Location | Purpose |
 |---|---|---|
-| **HENkaku / Ensō** | Hệ thống | Môi trường homebrew & taiHEN |
-| **`kubridge.skprx`** | `ur0:tai/kubridge.skprx` | Cấp phát bộ nhớ RWX & xả cache (`kuKernelFlushCaches`) để nạp `libffmpeg.so` và `libcocos2dcpp.so` |
-| **`libshacccg.suprx`** | `ur0:data/libshacccg.suprx` | Trình biên dịch shader runtime (`SceShaccCg`) cho `vitaGL` / `vitaShaRK` |
-| **`fd_fix.skprx`** | `ur0:tai/fd_fix.skprx` | Giữ mở file descriptor (tệp OBB / save) khi máy sleep/resume *(bỏ qua nếu bạn đã cài `rePatch`)* |
+| **HENkaku / Ensō** | System | Homebrew environment and taiHEN |
+| **`kubridge.skprx`** | `ur0:tai/kubridge.skprx` | RWX memory allocation and cache flushing for loading the Android libraries |
+| **`libshacccg.suprx`** | `ur0:data/libshacccg.suprx` | Runtime shader compiler for vitaGL / vitaShaRK |
+| **`fd_fix.skprx`** | `ur0:tai/fd_fix.skprx` | Keeps file descriptors usable across sleep and resume; omit if you already use `rePatch` |
 
-Ví dụ mục `*KERNEL` trong `ur0:tai/config.txt`:
+Example `*KERNEL` section in `ur0:tai/config.txt`:
 
 ```ini
 *KERNEL
@@ -39,102 +33,96 @@ ur0:tai/kubridge.skprx
 ur0:tai/fd_fix.skprx
 ```
 
-> Khi khởi động, loader tự động kiểm tra và ghi log `[CHK]` vào `ux0:data/nevergone/nevergone.log` cho cả 3 plugin (`ur0:` hoặc `ux0:`). Dung lượng trống cần thiết trên `ux0:` tối thiểu khoảng **720 MiB**.
+The loader checks these components at startup and records `[CHK]` messages in `ux0:data/nevergone/nevergone.log`, checking `ur0:` and `ux0:`. Allow at least approximately **720 MiB** of free space on `ux0:`.
 
----
+## 3. Prepare game data
 
-## 3. Chuẩn bị dữ liệu từ APK gốc
+### 3.1. Supported APK
 
-### 3.1. Phiên bản APK được hỗ trợ (khóa SHA-256)
+`tools/prepare_data.py` verifies the size and SHA-256 of files from the supported **Never Gone v1.0.9** APK:
 
-`tools/prepare_data.py` kiểm tra nghiêm ngặt kích thước và SHA-256 của đúng bản **Never Gone v1.0.9**:
-
-| Tệp nguồn trong APK | Kích thước (bytes) | SHA-256 | Hành động |
+| APK file | Size (bytes) | SHA-256 | Action |
 |---|---:|---|---|
-| `lib/armeabi-v7a/libcocos2dcpp.so` | `9,684,428` | `94b1ef6a9469e261183ac08199c5b0eb65c0c40b81918ca097bd32920828eb5e` | Sao chép & xác minh |
-| `lib/armeabi-v7a/libffmpeg.so` | `14,712,492` | `f5e8392d27b182671be5070bc7aa5772a8b19711af222833651faf8516eacdde` | Sao chép & xác minh |
-| `assets/obb0` | `624,836,157` | `f92a3a28f7beb744fb2b1aef4736b27e4dcc042a5c43f164b08d31d877c95f51` | Repack thành `STORED` 4 KB-aligned (`8,644` mục) |
-| `lib/armeabi-v7a/libRMS.so`, `classes2.dex` | — | — | **Từ chối & loại bỏ hoàn toàn** |
+| `lib/armeabi-v7a/libcocos2dcpp.so` | `9,684,428` | `94b1ef6a9469e261183ac08199c5b0eb65c0c40b81918ca097bd32920828eb5e` | Copy and verify |
+| `lib/armeabi-v7a/libffmpeg.so` | `14,712,492` | `f5e8392d27b182671be5070bc7aa5772a8b19711af222833651faf8516eacdde` | Copy and verify |
+| `assets/obb0` | `624,836,157` | `f92a3a28f7beb744fb2b1aef4736b27e4dcc042a5c43f164b08d31d877c95f51` | Repack 8,644 entries as uncompressed, 4 KB-aligned data |
+| `lib/armeabi-v7a/libRMS.so`, `classes2.dex` | — | — | Exclude |
 
-> **Lưu ý mã hóa tài nguyên**: Các tệp `.png`, `.lua`, `.csv`, `.hpc` bên trong `obb0` vốn được mã hóa và giải mã trực tiếp lúc chạy bởi `cocos2d::Decode` trong `libcocos2dcpp.so`. `tools/prepare_data.py` giữ nguyên từng byte payload (không giải mã trước) và kiểm tra 5 tệp sentinel + toàn bộ CRC-32 của `8,644` mục.
+Files such as `.png`, `.lua`, `.csv`, and `.hpc` inside `obb0` are encrypted in the original game and decoded at runtime by `cocos2d::Decode`. The preparation tool preserves their payload bytes, verifies five sentinel files, and checks the CRC-32 of all 8,644 entries.
 
-### 3.2. Chạy `tools/prepare_data.py`
+### 3.2. Run the preparation tool
 
-Trước khi chạy, nên tải phông chữ nguồn mở (`third_party/fonts/font.ttf`) qua `bash tools/setup_deps.sh` (hoặc truyền `--font <duong_dan.ttf>`).
+First obtain the open-source font at `third_party/fonts/font.ttf` by running `bash tools/setup_deps.sh`, or supply a TTF file with `--font <path.ttf>`.
 
-**Chuẩn bị thư mục dữ liệu để chép sang PS Vita thật (`ux0:data/nevergone/`):**
+Prepare a data directory for a physical Vita:
 
 ```bash
 python3 tools/prepare_data.py \
-  --apk /duong/dan/toi/never-gone-1.0.9.apk \
+  --apk /path/to/never-gone-1.0.9.apk \
   --dst ./build_data/nevergone
 
-# Xác minh lại toàn bộ thư mục dữ liệu đã tạo (SHA-256, 100% STORED, 4KB-aligned, CRC-32)
+# Verify hashes, uncompressed entries, alignment, and CRC-32 values.
 python3 tools/prepare_data.py --dst ./build_data/nevergone --verify-only
 ```
 
-Sau đó chép toàn bộ thư mục `build_data/nevergone/` lên máy PS Vita tại `ux0:data/nevergone/` (qua VitaShell USB/FTP).
+Copy `build_data/nevergone/` to `ux0:data/nevergone/` with VitaShell over USB or FTP.
 
-**Hoặc chuẩn bị trực tiếp cho Vita3K trên macOS** (thư mục mặc định của `--dst`):
+Alternatively, prepare data directly for Vita3K on macOS using the default `--dst`:
 
 ```bash
-python3 tools/prepare_data.py --apk /duong/dan/toi/never-gone-1.0.9.apk
+python3 tools/prepare_data.py --apk /path/to/never-gone-1.0.9.apk
 python3 tools/prepare_data.py --verify-only
 ```
 
-*(Có thể thay `--apk ...` bằng `--extracted <thu_muc_da_giai_nen>` nếu đã giải nén APK trước; dùng `--force` để ghi đè khi `manifest.json` đã khớp.)*
+You can use `--extracted <directory>` instead of `--apk` if the APK is already extracted. Use `--force` to overwrite an existing matching `manifest.json`.
 
-### 3.3. Cấu trúc `ux0:data/nevergone/` sau khi hoàn tất
+The resulting directory is:
 
 ```text
 ux0:data/nevergone/
-├── libcocos2dcpp.so                     # 9,684,428 B (SHA-256 94b1ef6a...)
-├── libffmpeg.so                         # 14,712,492 B (SHA-256 f5e8392d...)
-├── main.9.com.hippiegame.nevergone.obb  # 700,729,892 B (~668.27 MiB, 8,644 mục, 100% STORED, 4KB-aligned)
-├── font.ttf                             # Phông TTF mở (NotoSans-Regular.ttf, ~556 KiB) cho Cocos2dxBitmap
-├── manifest.json                        # Bản ghi nguồn & hash xác minh
-├── save/                                # Lưu DMG_01.sData, device_id.txt, prefs.kv, localstorage.kv
-├── shader_cache/                        # Bộ nhớ đệm shader GXP đã biên dịch bởi vitaGL/SceShaccCg
-└── proc/                                # Thư mục giả lập /proc và /dev/urandom
+├── libcocos2dcpp.so                     # 9,684,428 B, SHA-256 94b1ef6a...
+├── libffmpeg.so                         # 14,712,492 B, SHA-256 f5e8392d...
+├── main.9.com.hippiegame.nevergone.obb  # ~668.27 MiB, 8,644 aligned entries
+├── font.ttf                             # Open-source Noto Sans font
+├── manifest.json                        # Source and verification hashes
+├── save/                                # Saved games and preferences
+├── shader_cache/                        # Compiled vitaGL/SceShaccCg shaders
+└── proc/                                # Emulated /proc and /dev/urandom
 ```
 
----
+## 4. Build from source
 
-## 4. Build từ mã nguồn
+### 4.1. Requirements
 
-### 4.1. Công cụ cần có
+- **VitaSDK**, with the libraries listed in `CMakeLists.txt`, including vitaShaRK and SceShaccCgExt. The build has been tested with an existing VitaSDK installation, not a completely fresh SDK installation.
+- **CMake 3.16 or later**, `make`, **Python 3** (standard library only), `curl`, and `git`.
 
-- **VitaSDK** (`export VITASDK=~/vitasdk`, `export PATH="$VITASDK/bin:$PATH"`) với các thư viện liên kết được liệt kê trong `CMakeLists.txt` (bao gồm vitaShaRK và SceShaccCgExt). Quy trình đã được thử với VitaSDK hiện có, chưa kiểm chứng trên bản cài VitaSDK hoàn toàn mới.
-- **CMake** `>= 3.16`, `make`, **Python 3** (chỉ dùng stdlib), `curl`, `git`
+### 4.2. Build local dependencies
 
-### 4.2. Dựng phụ thuộc cục bộ (`tools/setup_deps.sh`)
+`tools/setup_deps.sh` downloads pinned dependencies, applies the patches in `patches/`, and builds them locally in `third_party/` and `build_third_party/`. It does not run `make install` into VitaSDK. Internet access is required on the first run. If dependencies from an older version of the script already exist, rename or move `third_party/kubridge`, `third_party/vitaGL`, and `third_party/falso_jni` before running it.
 
-Script tải các phiên bản phụ thuộc đã ghim, áp dụng bản vá trong `patches/` và dựng cục bộ trong `third_party/` và `build_third_party/`; không chạy `make install` vào `~/vitasdk`. Cần kết nối Internet cho lần chạy đầu. Nếu đã có thư mục phụ thuộc từ script cũ, hãy đổi tên hoặc di chuyển các thư mục `third_party/kubridge`, `third_party/vitaGL` và `third_party/falso_jni` trước khi chạy:
-
-- Dựng `build_third_party/kubridge/stubs/libkubridge_stub.a`.
-- Dựng `libvitaGL.a` với shader cache, vertex layout cache và các bản vá cục bộ; `NG_VGL_SAFE_DRAW=1` bật chế độ safe draw, `NG_VGL_DEBUG=1` bật log debug.
-- Tải 3 header C (`third_party/stb/stb_truetype.h`, `third_party/dr_libs/dr_mp3.h`, `third_party/dr_libs/dr_wav.h`) và phông chữ mở `third_party/fonts/font.ttf` (`NotoSans-Regular.ttf`, xác minh magic TTF `\x00\x01\x00\x00`).
+The script builds the kubridge stub and a patched `libvitaGL.a`, downloads `stb_truetype.h`, `dr_mp3.h`, `dr_wav.h`, and Noto Sans, and verifies the font. Set `NG_VGL_SAFE_DRAW=1` to enable safe draw or `NG_VGL_DEBUG=1` for debug logging.
 
 ```bash
 export VITASDK="$HOME/vitasdk"
 export PATH="$VITASDK/bin:$PATH"
 
-# 1) Cho Vita3K (bật HAVE_VITA3K_SUPPORT=1 -> build_third_party/vitaGL/libvitaGL.a)
+# Vita3K: build_third_party/vitaGL/libvitaGL.a
 bash tools/setup_deps.sh
 
-# 2) Cho máy PS Vita thật (bỏ HAVE_VITA3K_SUPPORT=1 -> build_third_party/vitaGL_real/libvitaGL.a)
+# Physical Vita: build_third_party/vitaGL_real/libvitaGL.a
 NG_REAL_VITA=1 bash tools/setup_deps.sh
 ```
 
-### 4.3. Build VPK Release & Test
+### 4.3. Build a VPK
 
-| Cấu hình | Thư mục build | Cờ CMake | Ghi chú |
+| Configuration | Build directory | CMake options | Notes |
 |---|---|---|---|
-| **Release (PS Vita thật)** | `build_vita_real/` | `-DNG_TEST_HARNESS=OFF -DNG_REAL_VITA=ON` | Dùng `vitaGL_real/libvitaGL.a`, **0** symbol `test_harness`, bỏ `NG_VITA3K_BUILD`, lọc log debug guest |
-| **Release (Vita3K)** | `build_vita/` | `-DNG_TEST_HARNESS=OFF` | Dùng `vitaGL/libvitaGL.a`, **0** symbol `test_harness` |
-| **Test Harness (Vita3K)** | `build_vita_test/` | `-DNG_TEST_HARNESS=ON` | Biên dịch thêm `src/reimpl/test_harness.c` để chạy `replay.txt` & chụp ảnh tự động qua `tools/vita3k_bg_run.sh` |
+| **Release (physical Vita)** | `build_vita_real/` | `-DNG_TEST_HARNESS=OFF -DNG_REAL_VITA=ON` | Uses the hardware vitaGL build; excludes the test harness and Vita3K build flag |
+| **Release (Vita3K)** | `build_vita/` | `-DNG_TEST_HARNESS=OFF` | Uses the Vita3K vitaGL build; excludes the test harness |
+| **Test harness (Vita3K)** | `build_vita_test/` | `-DNG_TEST_HARNESS=ON` | Enables replay input and automated captures via `tools/vita3k_bg_run.sh` |
 
-**Lệnh build bản Release cho PS Vita thật:**
+For a physical Vita:
 
 ```bash
 cmake -B build_vita_real \
@@ -142,20 +130,20 @@ cmake -B build_vita_real \
   -DNG_TEST_HARNESS=OFF \
   -DNG_REAL_VITA=ON
 cmake --build build_vita_real -j8
-# Kết quả: build_vita_real/never_gone_vita.vpk
+# Output: build_vita_real/never_gone_vita.vpk
 ```
 
-**Lệnh build bản Release cho Vita3K:**
+For Vita3K:
 
 ```bash
 cmake -B build_vita \
   -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake" \
   -DNG_TEST_HARNESS=OFF
 cmake --build build_vita -j8
-# Kết quả: build_vita/never_gone_vita.vpk
+# Output: build_vita/never_gone_vita.vpk
 ```
 
-**Lệnh build bản Test (chỉ dùng cho kiểm thử tự động trên Vita3K):**
+For the Vita3K test harness:
 
 ```bash
 cmake -B build_vita_test \
@@ -164,77 +152,73 @@ cmake -B build_vita_test \
 cmake --build build_vita_test -j8
 ```
 
-### 4.4. Xác minh tài sản LiveArea 8-bit & khóa bộ nhớ
+### 4.4. Verify LiveArea assets and memory symbols
 
-`CMakeLists.txt` tự động gọi `tools/make_livearea.py` để tạo và kiểm tra toàn bộ 4 ảnh PNG LiveArea (`icon0.png` 128×128, `pic0.png` 960×544, `bg.png` 840×500, `startup.png` 280×158) ở chuẩn **8-bit indexed colormap** (`bit_depth=8`, `color_type=3`, `PLTE <= 256` — bắt buộc để tránh lỗi VitaShell `0x8010113D`) cùng `template.xml`, đồng thời đóng gói sẵn `assets/font.ttf` vào `.vpk`:
+CMake invokes `tools/make_livearea.py` to generate and validate the four LiveArea PNGs and `template.xml`, and includes `assets/font.ttf` in the VPK. VitaShell requires the PNGs to use an 8-bit indexed palette (`bit_depth=8`, `color_type=3`, at most 256 colors); incompatible PNGs can cause installation error `0x8010113D`.
 
 ```bash
 python3 tools/make_livearea.py --out-dir sce_sys
 python3 tools/make_livearea.py --verify-only --out-dir sce_sys
 ```
 
-Kiểm tra nhanh tệp ELF bản Release (bảo đảm 0 symbol `test_harness` và giữ nguyên cấu hình stack/heap đã khóa bằng `-Wl,-u,...`):
+To inspect the release ELF for test-harness and stack/heap symbols:
 
 ```bash
-arm-vita-eabi-gcc-nm build_vita/never_gone_vita | grep -E "test_harness|sceUserMainThreadStackSize|_newlib_heap_size_user"
+arm-vita-eabi-nm build_vita_real/never_gone_vita | grep -E "test_harness|sceUserMainThreadStackSize|_newlib_heap_size_user"
 ```
 
----
+## 5. Controls
 
-## 5. Điều khiển PS Vita
+The input layer combines front touch with controller buttons mapped to virtual touches on the game's `960×544` HUD. Both input methods can be used at the same time.
 
-Hệ thống điều khiển (`src/reimpl/input_vita.c`) kết hợp **cảm ứng mặt trước (Front Touch, ID `0..5`)** và **cảm ứng HUD ảo ánh xạ từ tay cầm vật lý (ID `100..107`)** trong cùng bảng 16 điểm đa chạm hiệu chuẩn trực tiếp theo bố cục `960×544` của game — cho phép di chuyển, tấn công, nhảy, đỡ và chạm menu hoàn toàn đồng thời.
-
-| Nút PS Vita | Hành động trong Never Gone | Chi tiết ánh xạ (`input_vita.c`) |
+| PS Vita control | Action | Mapping details |
 |---|---|---|
-| **Left Stick** / **D-Pad** | Di chuyển 8 hướng | Chạm ảo vào `CCJoyStick` tại `(173.4, 397.0)`, bán kính lệch `102 px` (deadzone analog `±40`) |
-| **`□` (Square)** | Tấn công (**A**) | Chạm nút Attack (`ab.png`) tại `(757.7, 467.5)` |
-| **`○` (Circle)** | Đỡ đòn / Parry (**B**) | Chạm nút Defend (`db.png`) tại `(878.4, 467.5)` |
-| **`×` (Cross)** | Nhảy (**C**) | Chạm nút Jump (`jb.png`) tại `(844.4, 353.6)` |
-| **`△` (Triangle)** | Tuyệt chiêu / Special (**A + C**) | Chạm đồng thời Attack + Jump bằng 2 ID riêng biệt |
-| **`L`** *(khi không giữ `SELECT`)* | Vật phẩm nhanh 1 (**Item 1**) | Chạm ô Quick-Use 1 tại `(650.6, 489.6)` |
-| **`R`** | Vật phẩm nhanh 2 (**Item 2**) | Chạm ô Quick-Use 2 tại `(679.5, 397.0)` |
-| **`START`** *(khi không giữ `SELECT`)* | Menu | Gửi Android `KEYCODE_MENU` (`82`) |
-| **`SELECT`** *(nhấn thả đơn)* | Quay lại / Hủy | Gửi Android `KEYCODE_BACK` (`4`) |
-| **`SELECT + L`** | Bật / tắt HUD hiệu năng | Hiện/ẩn `[PERF]` & `[MEM]` overlay (không kích hoạt Item 1 hay `BACK`) |
-| **`SELECT + START`** | Thoát trò chơi an toàn | Xả bộ đệm save/log và thoát sạch về LiveArea (không gửi nút chiến đấu) |
-| **Màn hình cảm ứng trước** | Chọn menu, hội thoại, chọn màn, chạm trực tiếp | Hoạt động song song mọi lúc (tối đa 6 ngón tay) |
+| **Left Stick / D-Pad** | Move in eight directions | Virtual joystick at `(173.4, 397.0)`, radius `102 px`, analog deadzone `±40` |
+| **Square** | Attack (**A**) | Attack button at `(757.7, 467.5)` |
+| **Circle** | Defend / parry (**B**) | Defend button at `(878.4, 467.5)` |
+| **Cross** | Jump (**C**) | Jump button at `(844.4, 353.6)` |
+| **Triangle** | Special (**A + C**) | Simultaneous attack and jump touches |
+| **L**, without `SELECT` | Quick item 1 | Quick-use slot at `(650.6, 489.6)` |
+| **R** | Quick item 2 | Quick-use slot at `(679.5, 397.0)` |
+| **START**, without `SELECT` | Menu | Android `KEYCODE_MENU` (`82`) |
+| **SELECT**, press and release | Back / cancel | Android `KEYCODE_BACK` (`4`) |
+| **SELECT + L** | Toggle performance HUD | Shows or hides `[PERF]` and `[MEM]` |
+| **SELECT + START** | Exit | Flushes saves and logs, then returns to LiveArea |
+| **Front touch** | Menus, dialogue, stage selection, and direct input | Works alongside controls, with up to six fingers |
 
----
+## 6. Technical details and limitations
 
-## 6. Kiến trúc kỹ thuật, giới hạn hiện biết & Checklist kiểm thử M6
+### 6.1. Architecture
 
-### 6.1. Tóm tắt kiến trúc & ngân sách bộ nhớ (`ATTRIBUTE2=12`)
+- **Library loading and ABI:** Loads `libffmpeg.so` before `libcocos2dcpp.so`, resolves Android platform and cross-library symbols, and bridges Android softfp to VitaSDK hardfp. JNI support uses FalsoJNI.
+- **Graphics:** vitaGL renders at `960×544` with a GLSL ES 1.00 preprocessor, an on-disk shader cache, and `stb_truetype`-based text rendering.
+- **Storage:** A virtual filesystem reads the uncompressed, aligned OBB with an in-memory index and a `32 × 64 KiB` LRU cache. Saves and preferences are stored under `ux0:data/nevergone/save/`.
+- **Audio:** A dedicated `sceAudioOut` mixer produces 44.1 kHz stereo audio. It handles MP3 and supported WAV formats, with resampling for 24 kHz music.
+- **Memory:** The build reserves a 192 MiB newlib heap and a 4 MiB main-thread stack. The extended memory mode also leaves headroom for runtime shader compilation.
 
-- **Nạp đa `.so` & cầu nối ABI**: Nạp `libffmpeg.so` (`21.37 MiB` VA) trước, sau đó `libcocos2dcpp.so` (`9.41 MiB` VA), phân giải toàn bộ `398` platform UND symbol và `26` FFmpeg cross-SO symbol, bọc `68` hàm float/double bằng `__attribute__((pcs("aapcs")))` để nối `softfp` Android sang `hardfp` VitaSDK, cùng `65` hàm static JNI (`FalsoJNI`).
-- **Đồ họa & Shader**: `vitaGL` (`960×544`, RAM `36 MiB`, CDRAM `80 MiB`, Phycont `16 MiB`) + bộ tiền xử lý GLSL ES 1.00 (`src/reimpl/egl_shim.c`) + bộ nhớ đệm shader trên đĩa `ux0:data/nevergone/shader_cache/` + `Cocos2dxBitmap` dựng chữ bằng `stb_truetype.h` (`NotoSans-Regular.ttf`, RGBA premultiplied `(a,a,a,a)` tương thích phép xoay `ror #24` của engine).
-- **I/O & Lưu trữ**: Hệ thống tệp ảo đọc trực tiếp OBB `STORED` 4 KB-aligned qua bảng Central Directory trong RAM + bộ đệm LRU `32 × 64 KiB` (`2 MiB`); toàn bộ dữ liệu lưu (`DMG_*.sData`, `device_id.txt`, `prefs.kv`, `localstorage.kv` có escape không mất dữ liệu & ghi nguyên tử `.tmp`) nằm gọn trong `ux0:data/nevergone/save/`.
-- **Âm thanh**: Bộ trộn đa kênh `sceAudioOut` 44.1 kHz stereo S16LE chạy trên luồng riêng (`dr_mp3.h` + `dr_wav.h`, resampling tuyến tính cho nhạc nền 24 kHz → 44.1 kHz, hỗ trợ đầy đủ `.mp3`, `.wav` PCM, IMA-ADPCM `fmt=17`, MP3-in-WAV `fmt=85`, và chunk `JUNK`).
-- **Ngân sách LPDDR2 (~332 MiB khả dụng)**: `_newlib_heap_size_user = 192 MiB`, `sceUserMainThreadStackSize = 4 MiB`, hai `.so` `30.8 MiB`, `vitaGL` RAM + pool `46 MiB`, giữ lại khoảng **~41 MiB LPDDR2 hệ điều hành** cho trình biên dịch `libshacccg.suprx` lúc khởi chạy lần đầu.
+### 6.2. Known limitations
 
-### 6.2. Giới hạn hiện biết
+1. **Boss introduction video (`enemy10_01.mp4`):** The video uses MPEG-4 Part 2 (`mp4v`, `1280×576`), which is not the H.264/AVC format supported by the hardware `SceAvPlayer` path. The port logs the request and invokes the completion callback to skip the scene.
+2. **WMA audio (`eatOver.wma`):** The port logs a warning and plays silence instead of crashing.
+3. **Online features and in-app purchases:** Disabled for the offline edition.
+4. **Default font:** Noto Sans supports English and Latin text. For CJK text, replace `ux0:data/nevergone/font.ttf` with a TTF font containing the required characters.
 
-1. **Video giới thiệu boss (`enemy10_01.mp4`)**: Tệp video duy nhất trong game dùng codec MPEG-4 Part 2 (`mp4v`, `1280×576`), không thuộc định dạng H.264/AVC mà phần cứng `SceAvPlayer` hỗ trợ. Hiện tại `TJ_P_01.playVideo` ghi log và tự động gọi lại `Cocos2dxHelper_SendInfo` (`GameSceneUI::playVideoDone`) để qua cảnh sạch mà không gây kẹt game.
-2. **Tệp âm thanh `.wma` (`eatOver.wma`)**: Trả về im lặng an toàn có ghi cảnh báo thay vì crash.
-3. **Tính năng trực tuyến / cửa hàng IAB**: Bị vô hiệu hóa sạch theo đúng bản offline `NG_Single_Korea`.
-4. **Phông chữ mặc định**: `NotoSans-Regular.ttf` hỗ trợ đầy đủ tiếng Anh / Latin. Nếu cần hiển thị ngôn ngữ CJK (Trung/Nhật/Hàn), có thể thay `ux0:data/nevergone/font.ttf` bằng phông TTF hỗ trợ bộ ký tự tương ứng.
+### 6.3. Physical Vita test checklist
 
-### 6.3. Danh sách kiểm thử M6 trên máy PS Vita thật
+The author has tested the port on a physical Vita. The status of each item below has not been recorded, and the full checklist should be verified before a stable release:
 
-Bản port đã được tác giả thử trên Vita thật. Các mục dưới đây vẫn cần được xác minh đầy đủ trước bản ổn định; trạng thái của từng mục chưa được ghi nhận:
+- [ ] Build the physical Vita release with `NG_REAL_VITA=1` and `NG_TEST_HARNESS=OFF`; confirm Vita3K support and test-harness symbols are absent.
+- [ ] Install the required plugins and copy data verified with `prepare_data.py --verify-only`.
+- [ ] Install the VPK with VitaShell and check the LiveArea assets.
+- [ ] With an empty shader cache, reach the title screen, select a character, and enter Town and Stage 1 (`Snowfel`); check logs, memory headroom, and shader-cache creation.
+- [ ] Restart with a populated shader cache and verify loading and saved data.
+- [ ] Test music, effects, controller inputs, front touch, and the performance HUD.
+- [ ] Test sleep and resume, then play across multiple stages and bosses while monitoring performance and memory.
 
-- [ ] Build bản **Release máy thật**: `NG_REAL_VITA=1 bash tools/setup_deps.sh` và `cmake -B build_vita_real -DNG_TEST_HARNESS=OFF -DNG_REAL_VITA=ON` (xác nhận **không** biên dịch `HAVE_VITA3K_SUPPORT=1` và **0** symbol `test_harness`).
-- [ ] Cài đủ `kubridge.skprx`, `libshacccg.suprx`, `fd_fix.skprx` (hoặc `rePatch`), chép `ux0:data/nevergone/` đã qua `prepare_data.py --verify-only`.
-- [ ] Cài `never_gone_vita.vpk` bằng VitaShell — xác nhận cài thành công (không báo lỗi `0x8010113D`) và bong bóng LiveArea (`icon0`, `bg`, `startup`, `pic0`) hiển thị đúng.
-- [ ] **Boot lạnh (shader cache rỗng)**: Vào tới màn `Tap to start`, chọn nhân vật, vào Town và Stage 1 (`Snowfel`) — kiểm tra `ux0:data/nevergone/nevergone.log` có `0` lỗi shader, `[MEM]` còn đủ headroom khi `libshacccg.suprx` biên dịch, và `ux0:data/nevergone/shader_cache/` được tạo đầy đủ.
-- [ ] **Boot ấm (có shader cache)**: Thoát bằng `SELECT+START` rồi mở lại — xác nhận thời gian vào game nhanh hơn rõ rệt và giữ nguyên dữ liệu lưu (`DMG_01.sData`, `prefs.kv`, `localstorage.kv`).
-- [ ] **Âm thanh & điều khiển**: Kiểm tra nhạc nền + hiệu ứng âm thanh qua loa/tai nghe không rè/đứt tiếng; kiểm tra đủ cụm nút chiến đấu (`Left Stick`/D-pad, `□`/`○`/`×`/`△`, `L`/`R`, `START`/`SELECT`, `SELECT+L` HUD, Front Touch).
-- [ ] **Sleep / Resume & độ ổn định dài hạn**: Đưa máy vào chế độ ngủ giữa màn chơi rồi bật lại (xác nhận `fd_fix.skprx` giữ đọc OBB bình thường không crash); chơi liên tục qua nhiều màn/boss theo dõi FPS và VRAM/RAM qua HUD `SELECT+L`.
+## Git history
 
-## Ghi chú lịch sử
+Git history was rewritten to remove test screenshots and personal filesystem paths. Old commit IDs mentioned in historical testing documents are retained for context and no longer point to the current commits.
 
-Lịch sử Git đã được viết lại để loại ảnh kiểm thử và thông tin đường dẫn cá nhân. Các mã commit cũ được ghi trong tài liệu kiểm thử chỉ mang tính lịch sử và không còn trỏ tới commit hiện tại.
+## License
 
-## Giấy phép
-
-Mã của dự án được phát hành theo [MIT License](LICENSE), với các thành phần bên thứ ba và điều kiện riêng liệt kê tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Trò chơi gốc và dữ liệu của trò chơi không thuộc giấy phép này.
+The port's own contributions are released under the [MIT License](LICENSE). Third-party components have separate licenses and conditions listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The original game and its data are not covered by the project license.
